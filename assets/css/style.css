@@ -1,0 +1,303 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    color: darkslategray;
+    background: white; 
+}
+
+/* Nav Bar */
+
+#sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+
+    width: 220px;
+    height: 100vh;
+    padding: 18px 14px;
+
+    display: flex;
+    flex-direction: column;
+
+    background: white;
+    border-right: 1px solid darkslategray;
+}
+
+#sidebarlogo {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    padding: 4px 10px 24px;
+
+    color: darkslategray;
+    font-size: 16px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-decoration: none;
+}
+
+#iconLogo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 27px;
+    height: 27px;
+
+}
+
+#sidebarNav {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    min-height: 38px;
+    padding: 9px 11px;
+
+    color: darkslategray;
+    font-size: 13px;
+    text-decoration: none;
+
+    border-radius: 9px;
+    transition: background-color 0.2s,
+                color 0.2s;
+}
+
+/* Icons */
+.nav-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 17px;
+    font-size: 17px;
+}
+
+.nav-item:hover {
+    background: ivory;
+    color: darkslategray;
+}
+
+.nav-item.active {
+    background: blanchedalmond;
+    color: black;
+    font-weight: bold;
+}
+
+@media (max-width: 600px) {
+    #sidebar {
+        width: 180px;
+        padding: 14px 10px;
+    }
+
+    #sidebarlogo {
+        font-size: 14px;
+    }
+
+    main {
+        margin-left: 180px;
+        padding: 15px;
+    }
+
+    .nav-item {
+        font-size: 12px;
+    }
+}
+
+/* Main */
+main {
+    margin-left: 220px;
+    padding: 30px;
+}
+
+/* Top bar */
+#topbar {
+    position: absolute;
+    top: 0;
+    left: 140px;
+    right: 0;
+    height: 58px;
+    padding: 0 20px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 20px;
+
+    background: white;
+}
+
+/* Search */
+#searchbar {
+    display: flex;
+    align-items: center;
+
+    gap: 9px;
+    width: min(100%, 350px);
+    height: 45px;
+    padding: 0 11px;
+    
+    background: white;
+    border: 1px solid transparent;
+    border-radius: 20px;
+}
+
+#searchbar:focus-within {
+    border-color: goldenrod;
+    background: ivory;
+}
+
+#searchbar button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+
+    border: none;
+    background: none;
+    cursor: pointer;
+}
+
+#searchbar input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+
+    color: darkslategray;
+    font-size: 15px;
+}
+
+#searchbar input::placeholder {
+    color: gray;
+}
+
+/* Right side of top bar */
+#topbarActions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-left: auto;
+}
+
+#notificationbutton {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 30px;
+    height: 34px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+#notificationbutton svg {
+    width: 19px;
+    height: 19px;
+
+    fill: none;
+    stroke: black;
+
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+#notificationdot {
+    position: absolute;
+    top: 5px;
+    right: 3px;
+    width: 7px;
+    height: 7px;
+
+    background: goldenrod;
+    border: 1px solid white;
+    border-radius: 50%;
+}
+
+/* User profile */
+#profilebutton {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0;
+
+    border: none;
+    background: transparent;
+
+    color: black;
+    cursor: pointer;
+}
+
+#profileavatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 29px;
+    height: 29px;
+    border-radius: 50%;
+    background: #d9c3a2;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+#profileavatar img {
+    width: 28px;
+    height: 28px;
+}
+
+#profilename {
+    font-size: 14px;
+}
+
+#chevron {
+    width: 13px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+}
+
+/* Keep the dashboard heading below the top bar */
+#mainContent {
+    position: relative;
+    padding-top: 76px;
+}
+
+@media (max-width: 600px) {
+    #topbar {
+        left: 180px;
+        padding: 0 12px;
+        gap: 10px;
+    }
+
+    #searchbar {
+        width: min(100%, 220px);
+    }
+
+    #topbarActions {
+        gap: 8px;
+    }
+
+    #profilename,
+    #chevron {
+        display: none;
+    }
+}
+

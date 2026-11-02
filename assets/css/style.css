@@ -4,9 +4,9 @@
 
 body {
     margin: 0;
-    font-family: Arial, sans-serif;
-    color: darkslategray;
-    background: white; 
+    font-family: Poppins, sans-serif;
+    color: #33332d;
+    background: #f8f7f2; 
 }
 
 /* Nav Bar */
@@ -18,13 +18,13 @@ body {
 
     width: 220px;
     height: 100vh;
-    padding: 18px 14px;
+    padding: 20px 14px;
 
     display: flex;
     flex-direction: column;
 
-    background: white;
-    border-right: 1px solid darkslategray;
+    background: #ffffff;
+    border-right: 1px solid #e9e6dc;
 }
 
 #sidebarlogo {
@@ -32,29 +32,26 @@ body {
     align-items: center;
     gap: 9px;
 
-    padding: 4px 10px 24px;
+    padding: 4px 10px 30px;
 
     color: darkslategray;
-    font-size: 16px;
+    font-size: 20px;
     font-weight: bold;
     letter-spacing: 1px;
     text-decoration: none;
 }
 
 #iconLogo {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    width: 27px;
-    height: 27px;
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
 
 }
 
 #sidebarNav {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 6px;
 }
 
 .nav-item {
@@ -62,8 +59,8 @@ body {
     align-items: center;
     gap: 11px;
 
-    min-height: 38px;
-    padding: 9px 11px;
+    min-height: 42px;
+    padding: 10px 11px;
 
     color: darkslategray;
     font-size: 13px;
@@ -76,12 +73,9 @@ body {
 
 /* Icons */
 .nav-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
     width: 17px;
     font-size: 17px;
+    object-fit: contain;
 }
 
 .nav-item:hover {
@@ -90,7 +84,7 @@ body {
 }
 
 .nav-item.active {
-    background: blanchedalmond;
+    background: rgb(254, 235, 183);
     color: black;
     font-weight: bold;
 }
@@ -106,8 +100,8 @@ body {
     }
 
     main {
-        margin-left: 180px;
-        padding: 15px;
+        margin-left: 220px;
+        padding: 20px 30px;
     }
 
     .nav-item {
@@ -120,22 +114,23 @@ main {
     margin-left: 220px;
     padding: 30px;
 }
-
 /* Top bar */
 #topbar {
-    position: absolute;
+    position: fixed;
     top: 0;
-    left: 140px;
-    right: 0;
-    height: 58px;
-    padding: 0 20px;
+    left: 220px;
+    right: 235px;
+    height: 75px;
+    padding: 0 25px;
 
     display: flex;
     align-items: center;
 
-    gap: 20px;
+    gap: 25px;
 
     background: white;
+    border-bottom: 1px solid #e9e6dc;
+    z-index: 2;
 }
 
 /* Search */
@@ -143,28 +138,22 @@ main {
     display: flex;
     align-items: center;
 
-    gap: 9px;
-    width: min(100%, 350px);
+    gap: 12px;
+    width: 100%;
     height: 45px;
-    padding: 0 11px;
+    padding: 0 16px;
     
     background: white;
-    border: 1px solid transparent;
+    border: 1px solid #8b8b8b;
     border-radius: 20px;
 }
 
 #searchbar:focus-within {
-    border-color: goldenrod;
-    background: ivory;
+    border-color: rgb(0, 0, 0);
 }
 
 #searchbar button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
     padding: 0;
-
     border: none;
     background: none;
     cursor: pointer;
@@ -177,12 +166,12 @@ main {
     outline: none;
     background: transparent;
 
-    color: darkslategray;
-    font-size: 15px;
+    color: rgb(0, 0, 0);
+    font-size: 13px;
 }
 
 #searchbar input::placeholder {
-    color: gray;
+    color: #676464;
 }
 
 /* Right side of top bar */
@@ -199,7 +188,7 @@ main {
     align-items: center;
     justify-content: center;
 
-    width: 30px;
+    width: 32px;
     height: 34px;
     padding: 0;
     border: none;
@@ -212,7 +201,7 @@ main {
     height: 19px;
 
     fill: none;
-    stroke: black;
+    stroke: #33332d;
 
     stroke-width: 1.6;
     stroke-linecap: round;
@@ -226,7 +215,7 @@ main {
     width: 7px;
     height: 7px;
 
-    background: goldenrod;
+    background: #e9c747;
     border: 1px solid white;
     border-radius: 50%;
 }
@@ -241,7 +230,7 @@ main {
     border: none;
     background: transparent;
 
-    color: black;
+    color: #33332d;
     cursor: pointer;
 }
 
@@ -249,10 +238,10 @@ main {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 29px;
-    height: 29px;
+    width: 30px;
+    height: 30px;
     border-radius: 50%;
-    background: #d9c3a2;
+    background: #fff1bd;
     font-size: 12px;
     font-weight: bold;
 }
@@ -260,6 +249,8 @@ main {
 #profileavatar img {
     width: 28px;
     height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
 }
 
 #profilename {
@@ -274,13 +265,75 @@ main {
     stroke-width: 1.8;
 }
 
+#dashboardContent {
+min-height: 200px;
+}
+
+#rightPanel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    padding: 15px;
+    width: 235px;
+    background: white;
+    border: 1px solid #e9e6dc;
+    overflow-y: auto;
+}
+
+.rightPanelCard {
+    padding: 15px;
+    margin-bottom: 15px;
+    background: #f8f7f2;
+    border: 1px solid #e9e6dc;
+    border-radius: 12px;
+}
+
+.rightPanelCard h3 {
+    margin-top: 0;
+    font-size: 15px;
+}
+
+.rightPanelCard p {
+    font-size: 12px;
+    color: #77766e;
+}
+
+#rightPanelProfile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0 20px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #e9e6dc;
+}
+
+#rightPanel #topbarActions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 0 25px;
+    padding: 10px 0;
+}
+
+
 /* Keep the dashboard heading below the top bar */
 #mainContent {
     position: relative;
-    padding-top: 76px;
+    padding-top: 105px;
 }
 
 @media (max-width: 600px) {
+    #sidebar {
+        width: 180px;
+        padding: 14px 10px;
+    }
+    main {
+        margin-left: 180px;
+        padding: 15px;
+    }
+
     #topbar {
         left: 180px;
         padding: 0 12px;
@@ -288,7 +341,7 @@ main {
     }
 
     #searchbar {
-        width: min(100%, 220px);
+        width: 220px;
     }
 
     #topbarActions {

@@ -73,10 +73,178 @@
 
         </header>
         <!-- right panel - dashboard content -->
-        <section id="dashboardContent"></section>
+
+        <section id="dashboardContent">
+            <h3 id="MainText">Good morning, Name!</h3> <!-- TODO: Name profile who sign in  -->
+            <small id="SmallMainText">Here's what's happening with you teams today.</small>
+            
+            <div id="HeadContainer">
+                <div class="HeadBox">
+                    <div class="hexagon">
+                        <img src="buttons/members.png" alt="teamicon">
+                    </div>
+                    <div class="TextBox">
+                        <span><strong>3</strong></span> <!-- TODO: Number must be change dipend of number in sql-->
+                        <span>Teams</span>
+                        <small>You're part of</small>
+                    </div>
+                </div>
+                <div class="HeadBox">
+                    <div class="hexagon">
+                        <img src="#" alt="projecticon">
+                    </div>
+                    <div class="TextBox">
+                        <span><strong>5</strong></span> <!-- TODO: Number must be change dipend of number in sql-->
+                        <span>Projects</span>
+                        <small>active</small>
+                    </div>
+                </div>
+                <div class="HeadBox">
+                    <div class="hexagon">
+                        <img src="" alt="taskicon">
+                    </div>
+                    <div class="TextBox">
+                        <span><strong>12</strong></span> <!-- TODO: Number must be change dipend of number in sql-->
+                        <span>Tasks</span>
+                        <small>in progress</small>
+                    </div>
+                </div>
+                <div class="HeadBox">
+                    <div class="hexagon">
+                        <img src="" alt="deadlineicon">
+                    </div>
+                    <div class="TextBox">
+                        <span><strong>2</strong></span> <!-- TODO: Number must be change dipend of number in sql-->
+                        <span>Deadlines</span>
+                        <small>this week</small>
+                    </div>
+                </div>
+            </div>
+
+            <div id="NewsContainer">
+
+                <div class="NewsBox">
+
+                    <div class="NewsBoxTopbar">
+                        <strong>Recent Activity</strong>
+                        <a href="#">View all ➜</a>
+                    </div>
+
+                    <div id="NewsActivityContainer">
+                        <div class="NewsActivity"> <!-- TODO: Must be max 5 and if exist -->
+                            <span class="Newsprofileavatar"><img src="#" alt="icon" class="Newsprofileimg"></span> 
+                            <span class="NewsActivityText"><strong>Name</strong> Do something</span>
+                            <small>2h ago</small>
+                        </div>
+                        <div class="NewsActivity">
+                            <span class="Newsprofileavatar"><img src="#" alt="icon" class="Newsprofileimg"></span>
+                            <span class="NewsActivityText"><strong>Name</strong> Do something</span>
+                            <small>4h ago</small>
+                        </div>
+                        <div class="NewsActivity">
+                            <span class="Newsprofileavatar"><img src="#" alt="icon" class="Newsprofileimg"></span>
+                            <span class="NewsActivityText"><strong>Name</strong> Do something</span>
+                            <small>6h ago</small>
+                        </div>
+                        <div class="NewsActivity">
+                            <span class="Newsprofileavatar"><img src="#" alt="icon" class="Newsprofileimg"></span>
+                            <span class="NewsActivityText"><strong>Name</strong> Do something</span>
+                            <small>1d ago</small>
+                        </div>
+                        <div class="NewsActivity">
+                            <span class="Newsprofileavatar"><img src="#" alt="icon" class="Newsprofileimg"></span>
+                            <span class="NewsActivityText"><strong>Name</strong> Do something do do do do do do do do do</span>
+                            <small>2d ago</small>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="NewsBox">
+
+                    <div class="NewsBoxTopbar">
+                        <strong>Upcoming Deadlines</strong>
+                        <a href="#">View all ➜</a>
+                    </div>
+
+                    <div id="NewsDeadlineContainer">
+
+                        <div class="NewsDeadlineBox">
+                            <span class="hexagonminiDeadline" id="hexagonminifirstDeadline"></span>
+                            <div class="NewsDeadlineText">
+                                <span>You must do something do do do do do</span>
+                                <small>Hexabee</small>
+                            </div>
+                            <small>26 Oct</small>
+                        </div>
+                        
+
+                    </div>
+
+                </div>
+
+                <div class="NewsBox">
+
+                    <div class="NewsBoxTopbar">
+                            <strong>My Teams</strong>
+                            <a href="#">View all ➜</a>
+                    </div>
+
+                    <div id="NewsTeamsContainer">
+
+                        <div class="NewsTeamsBox">
+
+                                <div class="hexagonmini" id="hexagonminifirst">
+                                    <img src="#" alt="team">
+                                </div>
+
+                                <div class="NewsTeamsBoxText">
+                                    <h5>Hexabee</h5>
+                                    <small>4 members</small>
+                                </div>
+
+                                <a href="">➜</a>
+                        </div>
+
+                        <div class="NewsTeamsBox">
+                                
+                                <div class="hexagonmini"  id="hexagonminisecond">
+                                    <img src="#" alt="team">
+                                </div>
+
+                                <div class="NewsTeamsBoxText">
+                                    <h5>Hexabee</h5>
+                                    <small>4 members</small>
+                                </div>
+
+                                <a href="">➜</a>
+                        </div>
+
+                        <div class="NewsTeamsBox">
+                                
+                                <div class="hexagonmini"  id="hexagonminithird">
+                                    <img src="#" alt="team">
+                                </div>
+
+                                <div class="NewsTeamsBoxText">
+                                    <h5>Hexabee</h5>
+                                    <small>4 members</small>
+                                </div>
+
+                                <a href="">➜</a>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
         <aside id="rightPanel">
 
-          <div id="topbarActions">
+            <div id="topbarActions">
 
                 <button id="notificationbutton" type="button" aria-label="Notifications">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -91,17 +259,17 @@
                     <span id="profilename">Name</span> <!-- TODO: Name profile who sign in  -->
 
                     <svg id="chevron" viewBox="0 0 24 24"
-                        aria-hidden="true">
+                            aria-hidden="true">
                         <path d="m7 10 5 5 5-5"></path>
                     </svg>
                 </button>
             </div>
-            
-        <section class="rightPanelCard">
-            <h3>Calendar</h3>
-            <p>Your upcoming events</p>
-        </section>
-    </aside>
+                
+            <section class="rightPanelCard">
+                <h3>Calendar</h3>
+                <p>Your upcoming events</p>
+            </section>
+        </aside>
 
     </main>
 

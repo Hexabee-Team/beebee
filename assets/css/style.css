@@ -112,6 +112,7 @@ body {
 /* Main */
 main {
     margin-left: 220px;
+    margin-right: 235px;
     padding: 30px;
 }
 /* Top bar */
@@ -266,7 +267,7 @@ main {
 }
 
 #dashboardContent {
-min-height: 200px;
+    min-height: 200px;
 }
 
 #rightPanel {
@@ -354,3 +355,320 @@ min-height: 200px;
     }
 }
 
+
+/*index.php content */
+
+/*first 4 boxes Teams, Projects, Tasks, Deadlines*/
+
+#MainText {
+    font-size: 30px;
+    color: #33332d;
+
+    margin-top: 15px;
+    margin-bottom: 0px;
+}
+
+#SmallMainText {
+    font-size: 16px;
+    color: #8b8b8b ;
+
+}
+
+#HeadContainer {
+    width: 100%;
+    height: 160px;
+
+    margin-top: 20px;
+    border-radius: 20px;
+
+    display: grid;
+    grid-template-columns: repeat(4, 1fr); 
+
+}
+
+.HeadBox {
+    margin: 20px;
+    padding: 10px;
+    border-radius: 10px;
+
+    box-shadow: #33332d 2px 2px 2px 2px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hexagon {
+    width: 90px;
+    height: 100px;
+    background: #FFF0C2;
+
+    clip-path: polygon(
+        50% 0%,
+        100% 25%,
+        100% 75%,
+        50% 100%,
+        0% 75%,
+        0% 25%
+    );
+
+    filter: drop-shadow(0 3px 5px rgba(220, 180, 70, 0.12));
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    margin-right: 10px;
+}
+
+.hexagon img {
+    object-fit: contain;
+    width: 30px;
+    height: 30px;
+}
+
+.TextBox {
+    display: grid;
+    grid-template-rows: 3;
+
+    margin-left: 10px;
+}
+
+.TextBox span strong {
+    font-weight: 700;
+    font-size: 30px;
+}
+
+.TextBox span {
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.TextBox small {
+    font-weight: 300;
+    font-size: 12px;
+
+    color: gray;
+}
+
+@media (max-width: 600px) {
+    #HeadContainer {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/*3 boxes with News*/
+
+#NewsContainer {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+
+    padding: 10px;
+}
+
+.NewsBox {
+    box-shadow: #33332d 2px 2px 2px 2px;
+
+    height: 300px;
+
+    border-radius: 10px;
+    padding: 10px;
+    margin: 10px;
+}
+
+.NewsBoxTopbar {
+    display: flex;
+    justify-content: space-between;
+
+    margin-bottom: 5px;
+}
+
+.NewsBoxTopbar a {
+    text-decoration: none;
+    color: #676464;
+}
+
+/*first*/
+#NewsActivityContainer {
+    display: grid;
+    grid-template-rows: repeat(5, 1fr);
+}
+
+.NewsActivity {
+    display: flex;
+    justify-content: space-between;
+
+    height: 50px;
+}
+
+.Newsprofileavatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    background: #fff1bd;
+    font-size: 12px;
+    font-weight: bold;
+
+    align-self: center;
+}
+
+.Newsprofileimg {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.NewsActivityText {
+    padding-right: 20px;
+    padding-left: 20px;
+
+    align-self: center;
+}
+
+.NewsActivity small {
+    white-space: nowrap;
+    align-self: center;
+}
+
+/*second*/
+#NewsDeadlineContainer {
+    display: grid;
+    grid-template-rows: repeat(4, 1fr);
+}
+
+.NewsDeadlineBox {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding-bottom: 5px;
+}
+
+.hexagonminiDeadline {
+    width: 50px;
+    height: 40px;
+
+    clip-path: polygon(
+        50% 0%,
+        100% 25%,
+        100% 75%,
+        50% 100%,
+        0% 75%,
+        0% 25%
+    );
+
+    filter: drop-shadow(0 3px 5px rgba(220, 180, 70, 0.12));
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    margin-right: 10px;
+}
+
+#hexagonminifirstDeadline {
+    background: #FFF0C2;
+}
+
+.NewsDeadlineText {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    justify-content: center;
+
+    margin-left: 5px;
+}
+
+.NewsDeadlineText small {
+    font-size: 12px;
+}
+
+.NewsDeadlineBox small {
+    white-space: nowrap;
+    align-self: center;
+    font-size: 14px;
+    color: #676464;
+}
+
+/*third*/
+#NewsTeamsContainer {
+    display: grid;
+    grid-template-rows: repeat(3, 1fr);
+}
+
+.NewsTeamsBox {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding-bottom: 5px;
+}
+
+.hexagonmini {
+    width: 70px;
+    height: 80px;
+
+    clip-path: polygon(
+        50% 0%,
+        100% 25%,
+        100% 75%,
+        50% 100%,
+        0% 75%,
+        0% 25%
+    );
+
+    filter: drop-shadow(0 3px 5px rgba(220, 180, 70, 0.12));
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    margin-right: 10px;
+}
+
+.hexagonmini img {
+    object-fit: contain;
+    width: 30px;
+    height: 30px;
+}
+
+#hexagonminifirst {
+    background: #FFF0C2; /*All Teams must have not unique color and be painted by it*/
+}
+
+#hexagonminisecond {
+    background: pink;
+}
+
+#hexagonminithird {
+    background: blue;
+}
+
+.NewsTeamsBoxText {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    justify-content: center;
+}
+
+.NewsTeamsBoxText h5 {
+    font-size: 20px;
+    flex: 0 0 calc(50% - 5.0px);
+    margin: 0;
+}
+
+.NewsTeamsBoxText small {
+    font-size: 14px;
+    flex: 0 0 calc(50% - 5.0px);
+}
+
+.NewsTeamsBox a {
+    text-decoration: none;
+    align-self: center;
+    justify-self: center;
+    color: #33332d;
+}

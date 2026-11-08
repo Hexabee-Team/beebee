@@ -7,6 +7,7 @@ body {
     font-family: Poppins, sans-serif;
     color: #33332d;
     background: #f8f7f2; 
+    background: red !important;
 }
 
 /* Nav Bar */
@@ -23,8 +24,9 @@ body {
     display: flex;
     flex-direction: column;
 
-    background: #ffffff;
+    background: #000000;
     border-right: 1px solid #e9e6dc;
+     background: red !important;
 }
 
 #sidebarlogo {

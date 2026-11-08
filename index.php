@@ -7,6 +7,7 @@
 
     
     <link rel="stylesheet" href="assets/css/style.css">
+    <script src="assets/js/script.js"></script>
 </head>
 <body>
     <!-- Sidebar -->
@@ -76,7 +77,7 @@
 
         <section id="dashboardContent">
             <h3 id="MainText">Good morning, Name!</h3> <!-- TODO: Name profile who sign in  -->
-            <small id="SmallMainText">Here's what's happening with you teams today.</small>
+            <small id="SmallMainText">Here's what's happening with your teams today.</small>
             
             <div id="HeadContainer">
                 <div class="HeadBox">
@@ -86,12 +87,12 @@
                     <div class="TextBox">
                         <span><strong>3</strong></span> <!-- TODO: Number must be change dipend of number in sql-->
                         <span>Teams</span>
-                        <small>You're part of</small>
+                        <small>you're in</small>
                     </div>
                 </div>
                 <div class="HeadBox">
                     <div class="hexagon">
-                        <img src="#" alt="projecticon">
+                        <img src="buttons/projects.png" alt="projecticon">
                     </div>
                     <div class="TextBox">
                         <span><strong>5</strong></span> <!-- TODO: Number must be change dipend of number in sql-->
@@ -101,17 +102,17 @@
                 </div>
                 <div class="HeadBox">
                     <div class="hexagon">
-                        <img src="" alt="taskicon">
+                        <img src="buttons/tasks.png" alt="taskicon">
                     </div>
                     <div class="TextBox">
                         <span><strong>12</strong></span> <!-- TODO: Number must be change dipend of number in sql-->
                         <span>Tasks</span>
-                        <small>in progress</small>
+                        <small>to do</small>
                     </div>
                 </div>
                 <div class="HeadBox">
                     <div class="hexagon">
-                        <img src="" alt="deadlineicon">
+                        <img src="buttons/calendar.png" alt="deadlineicon">
                     </div>
                     <div class="TextBox">
                         <span><strong>2</strong></span> <!-- TODO: Number must be change dipend of number in sql-->
@@ -195,7 +196,7 @@
                         <div class="NewsTeamsBox">
 
                                 <div class="hexagonmini" id="hexagonminifirst">
-                                    <img src="#" alt="team">
+                                    <img src="logo.jpg" alt="team">
                                 </div>
 
                                 <div class="NewsTeamsBoxText">
@@ -209,7 +210,7 @@
                         <div class="NewsTeamsBox">
                                 
                                 <div class="hexagonmini"  id="hexagonminisecond">
-                                    <img src="#" alt="team">
+                                    <img src="logo.jpg" alt="team">
                                 </div>
 
                                 <div class="NewsTeamsBoxText">
@@ -223,7 +224,7 @@
                         <div class="NewsTeamsBox">
                                 
                                 <div class="hexagonmini"  id="hexagonminithird">
-                                    <img src="#" alt="team">
+                                    <img src="logo.jpg" alt="team">
                                 </div>
 
                                 <div class="NewsTeamsBoxText">

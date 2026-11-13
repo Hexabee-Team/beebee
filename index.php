@@ -14,7 +14,7 @@
     <aside id="sidebar">
         <!-- Logo -->
         <a href="index.php" id="sidebarlogo">
-            <img src="logo.jpg" id="iconLogo" alt="logo.icon">
+            <img src="assets/logo.png" id="iconLogo" alt="logo.icon">
             <span>HEXABEE</span>
         </a>
 

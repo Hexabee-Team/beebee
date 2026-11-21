@@ -3,7 +3,7 @@
 $host = 'localhost';
 $dbname = 'tim_projekt_hexabee2';
 $username = 'root';
-$password = '';
+$password = ' ';
 
 try {
     $pdo = new PDO(

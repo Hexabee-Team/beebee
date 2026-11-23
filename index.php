@@ -121,37 +121,37 @@ $upcomingEvents = array_slice($upcomingEvents, 0, 4);
 
             <a href="index.php" class="nav-item active" aria-current="page">
                 <img src="buttons/home_buttons.png" class="nav-icon" alt="">
-                <span>Dashboard</span>
+                <span><?= t("dashboard") ?></span>
             </a>
 
             <a href="teams.php" class="nav-item">
                 <img src="buttons/members.png" class="nav-icon" alt="">
-                <span>My Teams</span>
+                <span><?= t("my_teams") ?></</span>
             </a>
 
             <a href="projects.php" class="nav-item">
                 <img src="buttons/projects.png" class="nav-icon" alt="">
-                <span>Projects</span>
+                <span><?= t("projects") ?></span>
             </a>
 
             <a href="tasks.php" class="nav-item">
                 <img src="buttons/tasks.png" class="nav-icon" alt="">
-                <span>Tasks</span>
+                <span><?= t("tasks") ?></span>
             </a>
 
             <a href="calendar.php" class="nav-item">
                 <img src="buttons/calendar.png" class="nav-icon" alt="">
-                <span>Calendar</span>
+                <span><?= t("calendar") ?></span>
             </a>
 
             <a href="files.php" class="nav-item">
                 <img src="buttons/files.png" class="nav-icon" alt="">
-                <span>Files</span>
+                <span><?= t("files") ?></span>
             </a>
 
             <a href="members.php" class="nav-item">
                 <img src="buttons/add_members.png" class="nav-icon" alt="">
-                <span>Members</span>
+                <span><?= t("members") ?></span>
             </a>
 
         </nav>

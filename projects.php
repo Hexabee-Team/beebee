@@ -1,55 +1,260 @@
-
 <?php
-
+require_once __DIR__ . "/includes/auth.php";
 require_once __DIR__ . "/includes/languages.php";
+require_once __DIR__ . "/includes/database.php";
 
+$userId = (int) $_SESSION["user_id"];
 $topbarSearchPlaceholder = t("search_projects");
+$topbarClass = "projects-topbar";
+$error = "";
+if (empty($_SESSION["csrf_token"])) {
+    $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
+}
 
+// load teams available to the current user
+$teamStmt = $pdo->prepare(
+    "SELECT teams.id, teams.name
+     FROM teams
+     INNER JOIN team_members
+        ON team_members.team_id = teams.id
+     WHERE team_members.user_id = :user_id
+     ORDER BY teams.name"
+);
 
-$projects = [
-    [
-        "id" => 1,
-        "name" => "Portfolio",
-        "description" => "Personal website",
-        "status" => "ongoing",
-        "progress" => 40,
-        "completed_tasks" => 5,
-        "total_tasks" => 12,
-        "theme" => "portfolio"
-    ],
-    [
-        "id" => 2,
-        "name" => "ORBIT App",
-        "description" => "Educational app",
-        "status" => "ongoing",
-        "progress" => 70,
-        "completed_tasks" => 14,
-        "total_tasks" => 20,
-        "theme" => "orbit"
-    ],
-    [
-        "id" => 3,
-        "name" => "School Project",
-        "description" => "Database system",
-        "status" => "ongoing",
-        "progress" => 30,
-        "completed_tasks" => 3,
-        "total_tasks" => 15,
-        "theme" => "school"
-    ],
-    [
-        "id" => 4,
-        "name" => "SmartLab",
-        "description" => "Web application",
-        "status" => "completed",
-        "progress" => 100,
-        "completed_tasks" => 8,
-        "total_tasks" => 8,
-        "theme" => "smartlab"
-    ]
-];
+$teamStmt->execute(["user_id" => $userId]);
+$userTeams = $teamStmt->fetchAll(PDO::FETCH_ASSOC);
+
+// project creation
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $csrfToken = $_POST["csrf_token"] ?? "";
+    $action = $_POST["action"] ?? "create_project";
+
+    if (!hash_equals($_SESSION["csrf_token"], $csrfToken)) {
+        $error = "Invalid request.";
+
+    } elseif ($action === "add_deadline") {
+        $projectId = (int) ($_POST["project_id"] ?? 0);
+        $deadlineTitle = trim($_POST["deadline_title"] ?? "");
+        $deadlineDate = $_POST["deadline_date"] ?? "";
+        $dateObject = DateTime::createFromFormat("!Y-m-d", $deadlineDate);
+
+        if ($projectId <= 0) {
+            $error = "Invalid project.";
+
+        } elseif ($deadlineTitle === "" || mb_strlen($deadlineTitle) > 150) {
+            $error = "Deadline name is required and must be under 150 characters.";
+
+        } elseif (!$dateObject || $dateObject->format("Y-m-d") !== $deadlineDate) {
+            $error = "Please select a valid date.";
+
+        } else {
+            $projectAccess = $pdo->prepare("
+                SELECT p.id
+                FROM projects p
+                INNER JOIN team_members tm ON tm.team_id = p.team_id
+                WHERE p.id = :project_id
+                  AND tm.user_id = :user_id
+                LIMIT 1
+            ");
+
+            $projectAccess->execute([
+                "project_id" => $projectId,
+                "user_id" => $userId
+            ]);
+
+            if (!$projectAccess->fetch()) {
+                $error = "Project not found or access denied.";
+
+            } else {
+                $insertDeadline = $pdo->prepare("
+                    INSERT INTO deadlines
+                        (project_id, title, deadline_date, status)
+                    VALUES
+                        (:project_id, :title, :deadline_date, 'pending')
+                ");
+
+                $insertDeadline->execute([
+                    "project_id" => $projectId,
+                    "title" => $deadlineTitle,
+                    "deadline_date" => $deadlineDate
+                ]);
+
+                $_SESSION["project_message"] = "Deadline added successfully.";
+                header("Location: projects.php");
+                exit;
+            }
+        }
+
+    } elseif ($action === "delete_project") {
+        $projectId = (int) ($_POST["project_id"] ?? 0);
+
+        if ($projectId <= 0) {
+            $error = "Invalid project.";
+        } else {
+            try {
+                $deleteProject = $pdo->prepare("
+                    DELETE FROM projects
+                    WHERE id = :project_id
+                      AND created_by = :user_id
+                      AND EXISTS (
+                          SELECT 1
+                          FROM team_members tm
+                          WHERE tm.team_id = projects.team_id
+                            AND tm.user_id = :member_id
+                      )
+                ");
+
+                $deleteProject->execute([
+                    "project_id" => $projectId,
+                    "user_id" => $userId,
+                    "member_id" => $userId
+                ]);
+
+                $_SESSION["project_message"] =
+                    $deleteProject->rowCount() > 0
+                    ? "Project deleted successfully."
+                    : "Project could not be deleted or you do not have permission.";
+
+                header("Location: projects.php");
+                exit;
+
+            } catch (PDOException $e) {
+                error_log($e->getMessage());
+
+                $_SESSION["project_message"] =
+                    "Project could not be deleted because related records may exist.";
+
+                header("Location: projects.php");
+                exit;
+            }
+        }
+
+    } else {
+        /* create project */
+        $projectName = trim($_POST["name"] ?? "");
+        $description = trim($_POST["description"] ?? "");
+        $teamId = (int) ($_POST["team_id"] ?? 0);
+
+        if ($projectName === "") {
+            $error = "Project name is required.";
+
+        } elseif (mb_strlen($projectName) > 60) {
+            $error = "Project name is too long.";
+
+        } elseif (!in_array(
+            $teamId,
+            array_map('intval', array_column($userTeams, "id")),
+            true
+        )) {
+            $error = "Please select a valid team.";
+
+        } else {
+            try {
+                $insertProject = $pdo->prepare(
+                    "INSERT INTO projects
+                        (team_id, name, description, status, created_by)
+                     VALUES
+                        (:team_id, :name, :description, 'ongoing', :created_by)"
+                );
+
+                $insertProject->execute([
+                    "team_id" => $teamId,
+                    "name" => $projectName,
+                    "description" => $description,
+                    "created_by" => $userId
+                ]);
+
+                $_SESSION["project_message"] = "Project created successfully.";
+                header("Location: projects.php");
+                exit;
+
+            } catch (PDOException $e) {
+                error_log($e->getMessage());
+                $error = "Project could not be created.";
+            }
+        }
+    }
+}
+// success msg
+$success = $_SESSION["project_message"] ?? "";
+unset($_SESSION["project_message"]);
+
+// load projects
+$stmt = $pdo->prepare(
+    "SELECT
+        p.id,
+        p.name,
+        p.description,
+        p.status,
+        p.cover_url,
+        p.created_at,
+        COUNT(t.id) AS total_tasks,
+        COALESCE(
+            SUM(CASE WHEN t.status = 'done' THEN 1 ELSE 0 END),
+            0
+        ) AS completed_tasks,
+        CASE
+            WHEN COUNT(t.id) = 0 THEN 0
+            ELSE ROUND(
+                100 * SUM(CASE WHEN t.status = 'done' THEN 1 ELSE 0 END)
+                / COUNT(t.id)
+            )
+        END AS progress
+    FROM projects p
+    INNER JOIN team_members tm
+        ON tm.team_id = p.team_id
+    LEFT JOIN tasks t
+        ON t.project_id = p.id
+    WHERE tm.user_id = :user_id
+    GROUP BY
+        p.id,
+        p.name,
+        p.description,
+        p.status,
+        p.cover_url,
+        p.created_at
+    ORDER BY p.created_at DESC"
+);
+
+$stmt->execute(["user_id" => $userId]);
+$projects = $stmt->fetchAll(PDO::FETCH_ASSOC);
+/* load project deadlines */
+
+$deadlinesStmt = $pdo->prepare("
+    SELECT
+        d.id,
+        d.project_id,
+        d.title,
+        d.deadline_date,
+        d.status
+    FROM deadlines d
+    INNER JOIN projects p
+        ON p.id = d.project_id
+    INNER JOIN team_members tm
+        ON tm.team_id = p.team_id
+    WHERE tm.user_id = :user_id
+    ORDER BY d.deadline_date ASC
+");
+
+$deadlinesStmt->execute([
+    "user_id" => $userId
+]);
+
+$allDeadlines = $deadlinesStmt->fetchAll(PDO::FETCH_ASSOC);
+
+$deadlinesByProject = [];
+
+foreach ($allDeadlines as $deadline) {
+    $deadlinesByProject[$deadline["project_id"]][] = $deadline;
+}
+foreach ($projects as &$project) {
+    $project["description"] = $project["description"] ?? "";
+    $project["theme"] = "portfolio";
+}
+unset($project);
 
 ?>
+
 
 <!DOCTYPE html>
 <html lang="<?= htmlspecialchars($currentLanguage, ENT_QUOTES, 'UTF-8') ?>">
@@ -64,7 +269,6 @@ $projects = [
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/projects.css">
     <link rel="stylesheet" href="assets/css/topbar.css">
-
     <script src="assets/js/script.js" defer></script>
     <script src="assets/js/projects.js" defer></script>
 
@@ -231,6 +435,21 @@ $projects = [
                                         <button type="button" data-menu-action="archive">
                                             <?= t("archive") ?>
                                         </button>
+                                        <form method="POST" action="projects.php" onsubmit="return confirm('Are you sure you want to delete this project?');">
+
+                                        <input type="hidden" name="csrf_token"
+                                            value="<?= htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, "UTF-8") ?>">
+
+                                        <input type="hidden" name="action" value="delete_project">
+
+                                        <input type="hidden" name="project_id"
+                                            value="<?= (int) $project["id"] ?>">
+
+                                        <button type="submit" class="project-delete-button">
+                                            Delete project
+                                        </button>
+
+                                    </form>
 
                                     </section>
 
@@ -304,20 +523,31 @@ $projects = [
                 <?= t("create_project_description") ?>
             </p>
 
-            <form id="newProjectForm">
+          <form id="newProjectForm" method="POST" action="projects.php">
+            <input
+                 type="hidden"
+                 name="csrf_token"
+                 value="<?= htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, "UTF-8") ?>">
 
                 <label for="newProjectName"><?= t("project_name") ?></label>
-
                 <input
                     id="newProjectName"
                     name="name"
                     type="text"
                     maxlength="60"
-                    placeholder="<?= t("website_redesign_placeholder") ?>"
                     required>
+            
+                <label for="projectTeam">Team</label>
+                <select id="projectTeam" name="team_id" required>
+                    <option value="">Select a team</option>
+                    <?php foreach ($userTeams as $team): ?>
+                        <option value="<?= (int) $team["id"] ?>">
+                            <?= htmlspecialchars($team["name"], ENT_QUOTES, "UTF-8") ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
 
                 <label for="newProjectDescription"><?= t("description") ?></label>
-
                 <input
                     id="newProjectDescription"
                     name="description"
@@ -332,10 +562,6 @@ $projects = [
                 </button>
 
             </form>
-
-            <p class="modal-note">
-                <?= t("demo_only") ?>
-            </p>
 
         </section>
 

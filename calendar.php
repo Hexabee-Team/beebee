@@ -1,14 +1,72 @@
 
 <?php
-
+require_once __DIR__ . "/includes/auth.php";
 require_once __DIR__ . "/includes/languages.php";
-
+require_once __DIR__ . "/includes/database.php";
 /* calendar events */
 
 if (!isset($_SESSION["calendar_events"])) {
     $_SESSION["calendar_events"] = [];
 }
+$userId = (int) $_SESSION["user_id"];
 
+/* load project deadlines */
+
+$deadlinesStmt = $pdo->prepare("
+    SELECT
+        d.id,
+        d.title,
+        d.deadline_date AS event_date,
+        p.name AS project_name,
+        'deadline' AS event_type
+    FROM deadlines d
+    INNER JOIN projects p
+        ON p.id = d.project_id
+    INNER JOIN team_members tm
+        ON tm.team_id = p.team_id
+    WHERE tm.user_id = :user_id
+      AND d.status = 'pending'
+");
+
+$deadlinesStmt->execute([
+    "user_id" => $userId
+]);
+
+$projectDeadlines = $deadlinesStmt->fetchAll(PDO::FETCH_ASSOC);
+
+
+/* load task due dates */
+
+$tasksDueStmt = $pdo->prepare("
+    SELECT
+        t.id,
+        t.title,
+        t.due_date AS event_date,
+        p.name AS project_name,
+        'task' AS event_type
+    FROM tasks t
+    INNER JOIN team_members tm
+        ON tm.team_id = t.team_id
+    LEFT JOIN projects p
+        ON p.id = t.project_id
+    WHERE tm.user_id = :user_id
+      AND t.due_date IS NOT NULL
+      AND t.status <> 'done'
+");
+
+$tasksDueStmt->execute([
+    "user_id" => $userId
+]);
+
+$taskDeadlines = $tasksDueStmt->fetchAll(PDO::FETCH_ASSOC);
+
+
+/* combine db items */
+
+$calendarItems = array_merge(
+    $projectDeadlines,
+    $taskDeadlines
+);
 /* current month/year */
 
 $month = isset($_GET["month"]) ? (int) $_GET["month"] : (int) date("n");
@@ -278,6 +336,41 @@ $topbarSearchPlaceholder = t("search_calendar");
                                             <?php endif; ?>
 
                                         <?php endforeach; ?>
+                                        <?php foreach ($calendarItems as $item): ?>
+
+    <?php if ($item["event_date"] === $date): ?>
+
+        <article class="calendar-event calendar-database-event">
+
+            <span>
+                <?= htmlspecialchars(
+                    $item["title"],
+                    ENT_QUOTES,
+                    "UTF-8"
+                ) ?>
+            </span>
+
+            <?php if (!empty($item["project_name"])): ?>
+                <small>
+                    <?= htmlspecialchars(
+                        $item["project_name"],
+                        ENT_QUOTES,
+                        "UTF-8"
+                    ) ?>
+                </small>
+            <?php endif; ?>
+
+            <small>
+                <?= $item["event_type"] === "deadline"
+                    ? "Project deadline"
+                    : "Task due date" ?>
+            </small>
+
+        </article>
+
+    <?php endif; ?>
+
+<?php endforeach; ?>
 
                                     </td>
 
@@ -296,7 +389,6 @@ $topbarSearchPlaceholder = t("search_calendar");
             <!-- add event panel -->
 
             <aside class="event-sidebar">
-
                 <h2><?= t("add_event") ?></h2>
 
                 <form method="POST" id="eventForm">

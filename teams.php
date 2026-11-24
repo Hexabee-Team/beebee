@@ -1,11 +1,7 @@
 <?php
+require_once __DIR__ . "/includes/auth.php";
 require_once __DIR__ . "/includes/languages.php";
 require_once __DIR__ . "/includes/database.php";
-
-if (!isset($_SESSION["user_id"])) {
-    header("Location: login.php");
-    exit;
-}
 
 $userId = (int) $_SESSION["user_id"];
 $topbarSearchPlaceholder = t("search_teams");

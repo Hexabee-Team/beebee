@@ -896,3 +896,12 @@ main {
 #rightPanel .rightPanelCard .dashboard-section-heading a:hover {
     color: var(--bee-text);
 }
+#rightPanel .dashboard-section-heading h3 {
+    font-size: 17px !important;
+    white-space: nowrap;
+}
+
+#rightPanel .dashboard-section-heading a {
+    font-size: 9px !important;
+    white-space: nowrap;
+}

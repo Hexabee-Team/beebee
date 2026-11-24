@@ -479,3 +479,17 @@
     }
 
 }
+.project-delete-button {
+    width: 100%;
+    padding: 10px 14px;
+    border: none;
+    background: transparent;
+    color: #d9534f;
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+}
+
+.project-delete-button:hover {
+    background: #fff0f0;
+}

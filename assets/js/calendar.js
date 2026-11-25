@@ -42,7 +42,7 @@ document.addEventListener("DOMContentLoaded", function () {
     ];
 
 
-    // Date format for PHP
+    // Formát dátumu pre PHP
     function formatDate(date) {
 
         const year = date.getFullYear();
@@ -53,7 +53,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
-    // Date format for display
+    // Formát dátumu na zobrazenie
     function displayDate(date) {
 
         const day = String(date.getDate()).padStart(2, "0");
@@ -64,7 +64,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
-    // Select date
+    // Výber dátumu
     function selectDate(date) {
 
         selectedDate = new Date(
@@ -90,7 +90,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
-    // Display calendar
+    // Zobrazenie kalendára
     function renderCalendar() {
 
         const year = displayedMonth.getFullYear();
@@ -120,17 +120,17 @@ document.addEventListener("DOMContentLoaded", function () {
             button.className = "date-picker-day";
             button.textContent = date.getDate();
 
-            // Days from other months
+            // Dni z iných mesiacov
             if (date.getMonth() !== month) {
                 button.classList.add("other-month");
             }
 
-            // Today's date
+            // Dnešný dátum
             if (formatDate(date) === formatDate(today)) {
                 button.classList.add("today");
             }
 
-            // Selected date
+            // Vybraný dátum
             if (
                 selectedDate &&
                 formatDate(date) === formatDate(selectedDate)
@@ -147,7 +147,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
-    // Open and close date picker
+    // Otvorenie a zatvorenie výberu dátumu
     datePickerButton.addEventListener("click", function () {
 
         datePickerPopup.classList.toggle("show");
@@ -156,7 +156,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 
-    // Previous month
+    // Predchádzajúci mesiac
     previousMonthButton.addEventListener("click", function () {
 
         displayedMonth.setMonth(displayedMonth.getMonth() - 1);
@@ -166,7 +166,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 
-    // Next month
+    // Nasledujúci mesiac
     nextMonthButton.addEventListener("click", function () {
 
         displayedMonth.setMonth(displayedMonth.getMonth() + 1);
@@ -176,7 +176,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 
-    // Select today
+    // Výber dnešného dňa
     todayButton.addEventListener("click", function () {
 
         selectDate(today);
@@ -184,7 +184,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 
-    // Clear selected date
+    // Zrušenie vybraného dátumu
     clearButton.addEventListener("click", function () {
 
         selectedDate = null;
@@ -201,7 +201,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 
-    // Close when clicking outside
+    // Zatvorenie kliknutím mimo okna
     document.addEventListener("click", function (event) {
 
         if (!event.target.closest(".date-picker")) {
@@ -214,7 +214,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 
-    // Close with Escape
+    // Zatvorenie klávesom Escape
     document.addEventListener("keydown", function (event) {
 
         if (event.key === "Escape") {
@@ -227,7 +227,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 
-    // Check date before submitting
+    // Kontrola dátumu pred odoslaním
     eventForm.addEventListener("submit", function (event) {
 
         if (!eventDateInput.value) {
@@ -242,7 +242,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 
-    // Set today's date by default
+    // Predvolene nastaví dnešný dátum
     selectDate(today);
 
 });

@@ -896,12 +896,66 @@ main {
 #rightPanel .rightPanelCard .dashboard-section-heading a:hover {
     color: var(--bee-text);
 }
-#rightPanel .dashboard-section-heading h3 {
-    font-size: 17px !important;
-    white-space: nowrap;
+
+
+/* správy po akcii */
+
+.flash {
+    margin: 0 0 16px;
+    padding: 11px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    border: 1px solid var(--bee-border);
+    background: var(--bee-white);
 }
 
-#rightPanel .dashboard-section-heading a {
-    font-size: 9px !important;
-    white-space: nowrap;
+.flash--success {
+    background: #eef8e8;
+    border-color: #cfe6c3;
+}
+
+.flash--error {
+    background: #fdeceb;
+    border-color: #f3c9c5;
+}
+
+
+/* nedávna aktivita na dashboarde */
+
+.activity-card {
+    margin-top: 14px;
+    padding: 18px 20px;
+
+    background: var(--bee-white);
+    border: 1px solid var(--bee-border);
+    border-radius: 17px;
+    box-shadow: var(--bee-shadow);
+}
+
+.activity-feed {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+}
+
+.activity-feed li {
+    padding: 9px 0;
+    border-bottom: 1px solid var(--bee-border);
+}
+
+.activity-feed li:first-child {
+    padding-top: 0;
+}
+
+.activity-feed li:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.activity-feed small {
+    display: block;
+    margin-top: 2px;
+    color: var(--bee-muted);
+    font-size: 11px;
 }

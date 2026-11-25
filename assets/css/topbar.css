@@ -271,7 +271,7 @@
 
 }
 
-/* lang switch */
+/* prepínač jazyka */
 
 .language-switcher {
     display: flex;
@@ -296,4 +296,105 @@
 
 .language-switcher a.active {
     font-weight: 800;
+}
+
+
+/* odhlásenie */
+
+.logout-form {
+    margin: 0;
+}
+
+.logout-button {
+    padding: 7px 14px;
+
+    border: 1px solid var(--bee-border);
+    border-radius: 10px;
+    background: var(--bee-white);
+
+    color: var(--bee-text);
+    font: inherit;
+    font-size: 12px;
+
+    cursor: pointer;
+}
+
+.logout-button:hover {
+    background: var(--bee-yellow-light);
+}
+
+
+/* menu profilu */
+
+#profilemenuwrap {
+    position: relative;
+}
+
+#profilemenu {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    z-index: 200;
+
+    min-width: 220px;
+    padding: 8px;
+
+    background: var(--bee-white);
+    border: 1px solid var(--bee-border);
+    border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(50, 45, 30, 0.16);
+}
+
+#profilemenu[hidden] {
+    display: none;
+}
+
+.profilemenu-head {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    padding: 8px 10px 10px;
+    margin-bottom: 6px;
+
+    border-bottom: 1px solid var(--bee-border);
+    font-size: 13px;
+}
+
+.profilemenu-head small {
+    color: var(--bee-muted);
+    overflow-wrap: anywhere;
+}
+
+.profilemenu-item {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+
+    padding: 9px 10px;
+
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+
+    color: var(--bee-text);
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    text-decoration: none;
+
+    cursor: pointer;
+}
+
+.profilemenu-item:hover,
+.profilemenu-item:focus-visible {
+    background: var(--bee-yellow-light);
+}
+
+.profilemenu-logout {
+    color: #b3261e;
+}
+
+#profilebutton[aria-expanded="true"] #chevron {
+    transform: rotate(180deg);
 }

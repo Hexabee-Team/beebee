@@ -1,73 +1,14 @@
-
 <?php
+
 require_once __DIR__ . "/includes/auth.php";
 require_once __DIR__ . "/includes/languages.php";
-require_once __DIR__ . "/includes/database.php";
-/* calendar events */
+require_once __DIR__ . "/includes/queries.php";
+require_once __DIR__ . "/includes/layout.php";
 
-if (!isset($_SESSION["calendar_events"])) {
-    $_SESSION["calendar_events"] = [];
-}
-$userId = (int) $_SESSION["user_id"];
+$user = require_login();
+$userId = (int) $user["id"];
 
-/* load project deadlines */
-
-$deadlinesStmt = $pdo->prepare("
-    SELECT
-        d.id,
-        d.title,
-        d.deadline_date AS event_date,
-        p.name AS project_name,
-        'deadline' AS event_type
-    FROM deadlines d
-    INNER JOIN projects p
-        ON p.id = d.project_id
-    INNER JOIN team_members tm
-        ON tm.team_id = p.team_id
-    WHERE tm.user_id = :user_id
-      AND d.status = 'pending'
-");
-
-$deadlinesStmt->execute([
-    "user_id" => $userId
-]);
-
-$projectDeadlines = $deadlinesStmt->fetchAll(PDO::FETCH_ASSOC);
-
-
-/* load task due dates */
-
-$tasksDueStmt = $pdo->prepare("
-    SELECT
-        t.id,
-        t.title,
-        t.due_date AS event_date,
-        p.name AS project_name,
-        'task' AS event_type
-    FROM tasks t
-    INNER JOIN team_members tm
-        ON tm.team_id = t.team_id
-    LEFT JOIN projects p
-        ON p.id = t.project_id
-    WHERE tm.user_id = :user_id
-      AND t.due_date IS NOT NULL
-      AND t.status <> 'done'
-");
-
-$tasksDueStmt->execute([
-    "user_id" => $userId
-]);
-
-$taskDeadlines = $tasksDueStmt->fetchAll(PDO::FETCH_ASSOC);
-
-
-/* combine db items */
-
-$calendarItems = array_merge(
-    $projectDeadlines,
-    $taskDeadlines
-);
-/* current month/year */
+/* aktuálny mesiac a rok */
 
 $month = isset($_GET["month"]) ? (int) $_GET["month"] : (int) date("n");
 $year = isset($_GET["year"]) ? (int) $_GET["year"] : (int) date("Y");
@@ -80,56 +21,63 @@ if ($year < 2000 || $year > 2100) {
     $year = (int) date("Y");
 }
 
-/* add event */
+/* pridanie / zmazanie udalosti alebo termínu */
 
-if (isset($_POST["add_event"])) {
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
-    $title = trim($_POST["title"] ?? "");
-    $eventDate = $_POST["event_date"] ?? "";
-    $color = $_POST["event_color"] ?? "#f6d979";
+    csrf_verify();
 
-    if (!preg_match('/^#[0-9a-fA-F]{6}$/', $color)) {
-        $color = "#f6d979";
-    }
+    if (isset($_POST["add_event"])) {
 
-    $dateObject = DateTime::createFromFormat("!Y-m-d", $eventDate);
+        $title = trim($_POST["title"] ?? "");
+        $eventDate = $_POST["event_date"] ?? "";
+        $type = $_POST["item_type"] ?? "event";
 
-    if (
-        $title !== "" &&
-        $dateObject !== false &&
-        $dateObject->format("Y-m-d") === $eventDate
-    ) {
-        $_SESSION["calendar_events"][] = [
-            "title" => $title,
-            "date" => $eventDate,
-            "color" => $color
-        ];
-    }
+        $dateObject = DateTime::createFromFormat("!Y-m-d", $eventDate);
+        $validDate = $dateObject !== false && $dateObject->format("Y-m-d") === $eventDate;
 
-    header("Location: calendar.php?month=$month&year=$year");
-    exit;
-}
+        if ($title === "" || mb_strlen($title) > 150 || !$validDate) {
 
-/* delete event */
+            flash("error", t("msg_invalid_input"));
 
-if (isset($_POST["delete_event"])) {
+        } elseif ($type === "deadline") {
 
-    $eventIndex = (int) ($_POST["event_index"] ?? -1);
+            $ok = create_deadline(
+                $userId,
+                (int) ($_POST["project_id"] ?? 0),
+                $title,
+                $eventDate
+            );
 
-    if (isset($_SESSION["calendar_events"][$eventIndex])) {
+            flash($ok ? "success" : "error", t($ok ? "msg_event_saved" : "msg_not_allowed"));
 
-        unset($_SESSION["calendar_events"][$eventIndex]);
+        } else {
 
-        $_SESSION["calendar_events"] = array_values(
-            $_SESSION["calendar_events"]
+            $teamId = (int) ($_POST["team_id"] ?? 0);
+
+            if (team_role($userId, $teamId) === null) {
+                flash("error", t("msg_not_allowed"));
+            } else {
+                create_event($userId, $teamId, $title, $eventDate);
+                flash("success", t("msg_event_saved"));
+            }
+        }
+
+    } elseif (isset($_POST["delete_event"])) {
+
+        $ok = delete_calendar_item(
+            $userId,
+            $_POST["item_kind"] ?? "",
+            (int) ($_POST["item_id"] ?? 0)
         );
+
+        flash($ok ? "success" : "error", t($ok ? "msg_deleted" : "msg_not_allowed"));
     }
 
-    header("Location: calendar.php?month=$month&year=$year");
-    exit;
+    redirect("calendar.php?month=$month&year=$year");
 }
 
-/* month info */
+/* údaje o mesiaci */
 
 $firstDay = mktime(0, 0, 0, $month, 1, $year);
 
@@ -138,7 +86,7 @@ $monthName = date("F Y", $firstDay);
 $previous = strtotime("-1 month", $firstDay);
 $next = strtotime("+1 month", $firstDay);
 
-/* calendar starts on monday */
+/* kalendár začína pondelkom */
 
 $startDay = (int) date("N", $firstDay);
 
@@ -146,6 +94,25 @@ $calendarStart = strtotime(
     "-" . ($startDay - 1) . " days",
     $firstDay
 );
+
+/* udalosti a termíny zobrazené v mriežke (6 týždňov), zoskupené podľa dňa */
+
+$itemsByDate = [];
+
+foreach (
+    calendar_items(
+        $userId,
+        date("Y-m-d", $calendarStart),
+        date("Y-m-d", strtotime("+41 days", $calendarStart))
+    ) as $item
+) {
+    $itemsByDate[$item["date"]][] = $item;
+}
+
+/* údaje pre formulár na pridanie */
+
+$teams = user_teams($userId);
+$projects = user_projects($userId);
 
 $topbarSearchPlaceholder = t("search_calendar");
 
@@ -172,7 +139,7 @@ $topbarSearchPlaceholder = t("search_calendar");
 
 <body>
 
-    <!-- sidebar -->
+    <!-- bočný panel -->
 
     <aside id="sidebar">
 
@@ -222,7 +189,7 @@ $topbarSearchPlaceholder = t("search_calendar");
 
     </aside>
 
-    <!-- main content -->
+    <!-- hlavný obsah -->
 
     <main id="mainContent">
 
@@ -230,7 +197,9 @@ $topbarSearchPlaceholder = t("search_calendar");
 
         <section class="calendar-page">
 
-            <!-- calendar -->
+            <?php render_flash(); ?>
+
+            <!-- kalendár -->
 
             <section class="calendar">
 
@@ -252,7 +221,7 @@ $topbarSearchPlaceholder = t("search_calendar");
 
                 </nav>
 
-                <!-- calendar table -->
+                <!-- tabuľka kalendára -->
 
                 <table>
 
@@ -294,83 +263,45 @@ $topbarSearchPlaceholder = t("search_calendar");
 
                                         <strong><?= $dayNumber ?></strong>
 
-                                        <?php foreach ($_SESSION["calendar_events"] as $eventIndex => $event): ?>
+                                        <?php foreach ($itemsByDate[$date] ?? [] as $event): ?>
 
-                                            <?php if (($event["date"] ?? "") === $date): ?>
+                                            <?php
 
-                                                <?php
+                                            $eventColor = team_color($event["team_id"]);
+                                            $eventTitle = $event["title"];
 
-                                                $eventColor = $event["color"] ?? "#f6d979";
-                                                $eventTitle = $event["title"] ?? "";
+                                            ?>
 
-                                                ?>
+                                            <article
+                                                class="calendar-event"
+                                                title="<?= e($event["team_name"]) ?>"
+                                                style="background-color: <?= e($eventColor) ?>;<?= $event["done"] ? " opacity: .55;" : "" ?>">
 
-                                                <article
-                                                    class="calendar-event"
-                                                    style="background-color: <?= htmlspecialchars($eventColor, ENT_QUOTES, "UTF-8") ?>;">
+                                                <span>
+                                                    <?= $event["kind"] === "deadline" ? "⚑ " : "" ?><?= nl2br(e($eventTitle)) ?>
+                                                </span>
 
-                                                    <span>
-                                                        <?= nl2br(htmlspecialchars($eventTitle, ENT_QUOTES, "UTF-8")) ?>
-                                                    </span>
+                                                <form method="POST">
 
-                                                    <form method="POST">
+                                                    <?= csrf_field() ?>
 
-                                                        <input
-                                                            type="hidden"
-                                                            name="event_index"
-                                                            value="<?= (int) $eventIndex ?>">
+                                                    <input type="hidden" name="item_kind" value="<?= e($event["kind"]) ?>">
+                                                    <input type="hidden" name="item_id" value="<?= (int) $event["id"] ?>">
 
-                                                        <button
-                                                            type="submit"
-                                                            name="delete_event"
-                                                            class="delete-event"
-                                                            title="<?= t("delete_event") ?>"
-                                                            aria-label="<?= t("delete_event") ?>">
-                                                            &times;
-                                                        </button>
+                                                    <button
+                                                        type="submit"
+                                                        name="delete_event"
+                                                        class="delete-event"
+                                                        title="<?= t("delete_event") ?>"
+                                                        aria-label="<?= t("delete_event") ?>">
+                                                        &times;
+                                                    </button>
 
-                                                    </form>
+                                                </form>
 
-                                                </article>
-
-                                            <?php endif; ?>
+                                            </article>
 
                                         <?php endforeach; ?>
-                                        <?php foreach ($calendarItems as $item): ?>
-
-    <?php if ($item["event_date"] === $date): ?>
-
-        <article class="calendar-event calendar-database-event">
-
-            <span>
-                <?= htmlspecialchars(
-                    $item["title"],
-                    ENT_QUOTES,
-                    "UTF-8"
-                ) ?>
-            </span>
-
-            <?php if (!empty($item["project_name"])): ?>
-                <small>
-                    <?= htmlspecialchars(
-                        $item["project_name"],
-                        ENT_QUOTES,
-                        "UTF-8"
-                    ) ?>
-                </small>
-            <?php endif; ?>
-
-            <small>
-                <?= $item["event_type"] === "deadline"
-                    ? "Project deadline"
-                    : "Task due date" ?>
-            </small>
-
-        </article>
-
-    <?php endif; ?>
-
-<?php endforeach; ?>
 
                                     </td>
 
@@ -386,12 +317,40 @@ $topbarSearchPlaceholder = t("search_calendar");
 
             </section>
 
-            <!-- add event panel -->
+            <!-- panel na pridanie udalosti -->
 
             <aside class="event-sidebar">
+
                 <h2><?= t("add_event") ?></h2>
 
                 <form method="POST" id="eventForm">
+
+                    <?= csrf_field() ?>
+
+                    <label for="eventType"><?= t("type") ?></label>
+
+                    <select id="eventType" name="item_type">
+                        <option value="event"><?= t("event") ?></option>
+                        <option value="deadline"><?= t("deadline") ?></option>
+                    </select>
+
+                    <label for="eventTeam"><?= t("team") ?></label>
+
+                    <select id="eventTeam" name="team_id">
+                        <?php foreach ($teams as $team): ?>
+                            <option value="<?= (int) $team["id"] ?>"><?= e($team["name"]) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+
+                    <label for="eventProject"><?= t("deadline_project") ?></label>
+
+                    <select id="eventProject" name="project_id">
+                        <?php foreach ($projects as $project): ?>
+                            <option value="<?= (int) $project["id"] ?>">
+                                <?= e($project["name"]) ?> (<?= e($project["team_name"]) ?>)
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
 
                     <label for="eventTitle"><?= t("event_name") ?></label>
 
@@ -404,7 +363,7 @@ $topbarSearchPlaceholder = t("search_calendar");
 
                     <label><?= t("date") ?></label>
 
-                    <!-- custom date picker -->
+                    <!-- vlastný výber dátumu -->
 
                     <section class="date-picker">
 
@@ -475,14 +434,6 @@ $topbarSearchPlaceholder = t("search_calendar");
                         </section>
 
                     </section>
-
-                    <label for="eventColor"><?= t("event_color") ?></label>
-
-                    <input
-                        type="color"
-                        id="eventColor"
-                        name="event_color"
-                        value="#f6d979">
 
                     <button type="submit" name="add_event">
                         <?= t("add_event") ?>

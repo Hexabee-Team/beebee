@@ -5,11 +5,11 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-/* available lang */
+/* dostupné jazyky */
 
 $availableLanguages = ["en", "sk"];
 
-/* change lang */
+/* zmena jazyka */
 
 if (isset($_GET["lang"])) {
     $selectedLanguage = strtolower($_GET["lang"]);
@@ -19,11 +19,11 @@ if (isset($_GET["lang"])) {
     }
 }
 
-/* default lang */
+/* predvolený jazyk */
 
 $currentLanguage = $_SESSION["language"] ?? "en";
 
-/* load lang file */
+/* načítanie jazykového súboru */
 
 $languageFile = __DIR__ . "/../languages/" . $currentLanguage . ".php";
 
@@ -34,7 +34,7 @@ if (!file_exists($languageFile)) {
 
 $translations = require $languageFile;
 
-/* rranslation func */
+/* funkcia na preklad textov */
 
 function t(string $key): string
 {

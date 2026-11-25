@@ -479,17 +479,42 @@
     }
 
 }
-.project-delete-button {
+
+
+/* menu projektu: odkaz a formulár fungujú ako tlačidlá */
+
+.project-menu a,
+.project-menu form button {
+    display: block;
     width: 100%;
-    padding: 10px 14px;
-    border: none;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 7px;
     background: transparent;
-    color: #d9534f;
+    color: var(--bee-text);
     text-align: left;
+    text-decoration: none;
+    font-family: inherit;
+    font-size: 12px;
     cursor: pointer;
-    font: inherit;
 }
 
-.project-delete-button:hover {
-    background: #fff0f0;
+.project-menu a:hover,
+.project-menu form button:hover {
+    background: var(--bee-yellow-light);
+}
+
+.project-menu form {
+    margin: 0;
+}
+
+.project-modal select {
+    width: 100%;
+    min-height: 40px;
+    margin-bottom: 14px;
+    padding: 0 12px;
+    border: 1px solid var(--bee-border);
+    border-radius: 10px;
+    background: #fffdf8;
+    font-family: inherit;
 }

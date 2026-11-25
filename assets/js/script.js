@@ -30,7 +30,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         panel.querySelector(".honeycomb-decoration")?.remove();
 
-        const decoration = document.createElement("div");
+        const decoration = document.createElement("section");
         decoration.className = "honeycomb-decoration";
 
         hexagons.forEach((item, index) => {

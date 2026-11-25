@@ -1,0 +1,340 @@
+/* Štýly pre stránky Teams, Tasks (Kanban), Members, Files, Search
+   a spoločné prvky (správy po akcii, formuláre, tabuľky).
+   Používa farby a premenné zo style.css. */
+
+#mainContent.projects-main {
+    padding-top: 78px;
+}
+
+.page-heading {
+    margin: 0 0 6px;
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: -.5px;
+    color: var(--bee-text);
+}
+
+.page-subheading {
+    margin: 0 0 22px;
+    font-size: 13px;
+    color: var(--bee-muted);
+}
+
+/* karty a mriežka */
+
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 18px;
+    margin-bottom: 26px;
+}
+
+.page-card {
+    min-width: 0;
+    padding: 18px 20px;
+    background: var(--bee-white);
+    border: 1px solid var(--bee-border);
+    border-radius: 17px;
+    box-shadow: var(--bee-shadow);
+}
+
+.page-card h2,
+.page-card h3 {
+    margin: 0 0 6px;
+    font-size: 16px;
+}
+
+.page-card p {
+    margin: 0 0 10px;
+    font-size: 13px;
+    color: var(--bee-muted);
+    overflow-wrap: anywhere;
+}
+
+.page-card small {
+    color: var(--bee-muted);
+    font-size: 12px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--bee-yellow-light);
+    color: #6b5a22;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.badge--high { background: #fbdcd8; color: #8a2f25; }
+.badge--medium { background: var(--bee-yellow-light); color: #6b5a22; }
+.badge--low { background: #e3f1dc; color: #3f6a2c; }
+
+.invite-code {
+    font-family: monospace;
+    letter-spacing: 2px;
+    font-weight: 700;
+}
+
+/* formuláre */
+
+.inline-form,
+.stack-form {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+}
+
+.stack-form {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.page-card label,
+.inline-form label {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 12px;
+    color: var(--bee-muted);
+}
+
+.page-card input[type="text"],
+.page-card input[type="password"],
+.page-card input[type="email"],
+.page-card input[type="search"],
+.page-card input[type="date"],
+.page-card select,
+.page-card textarea,
+.inline-form input,
+.inline-form select {
+    width: 100%;
+    min-height: 38px;
+    padding: 8px 12px;
+    border: 1px solid var(--bee-border);
+    border-radius: 10px;
+    background: #fffdf8;
+    color: var(--bee-text);
+    font-size: 13px;
+}
+
+.primary-button {
+    min-height: 38px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--bee-yellow);
+    color: #383326;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.primary-button:hover {
+    background: #edca60;
+}
+
+.link-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #8a6d1d;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+details.page-card > summary {
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+details.page-card[open] > summary {
+    margin-bottom: 14px;
+}
+
+.team-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 18px;
+}
+
+.team-tabs a {
+    padding: 8px 16px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, .6);
+    color: #686a63;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.team-tabs a.active {
+    background: linear-gradient(110deg, #fff0b9, #ffe7a0);
+    color: #383326;
+    font-weight: 700;
+}
+
+/* Kanban (nástenka úloh) */
+
+.kanban {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    align-items: start;
+}
+
+.kanban-column {
+    padding: 14px;
+    background: rgba(255, 255, 255, .55);
+    border: 1px solid var(--bee-border);
+    border-radius: 17px;
+}
+
+.kanban-column > header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.kanban-column h2 {
+    margin: 0;
+    font-size: 15px;
+}
+
+.kanban-count {
+    font-size: 12px;
+    color: var(--bee-muted);
+}
+
+.task-card {
+    margin-bottom: 12px;
+    padding: 13px 14px;
+    background: var(--bee-white);
+    border: 1px solid var(--bee-border);
+    border-radius: 14px;
+    box-shadow: var(--bee-shadow);
+}
+
+.task-card h3 {
+    margin: 0 0 4px;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.task-card p {
+    margin: 0 0 8px;
+    font-size: 13px;
+    color: var(--bee-muted);
+}
+
+.task-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: var(--bee-muted);
+}
+
+.task-progress {
+    height: 6px;
+    margin: 8px 0;
+    border-radius: 999px;
+    background: #f1eee3;
+    overflow: hidden;
+}
+
+.task-progress span {
+    display: block;
+    height: 100%;
+    background: var(--bee-yellow);
+}
+
+.task-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.task-actions form {
+    margin: 0;
+}
+
+.empty-state {
+    padding: 14px 4px;
+    font-size: 13px;
+    color: var(--bee-muted);
+}
+
+/* tabuľky */
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.data-table th,
+.data-table td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--bee-border);
+}
+
+.data-table th {
+    font-size: 12px;
+    color: var(--bee-muted);
+    font-weight: 600;
+}
+
+.activity-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+}
+
+.activity-list li {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--bee-border);
+}
+
+.activity-list small {
+    display: block;
+    color: var(--bee-muted);
+}
+
+.search-group {
+    margin-bottom: 22px;
+}
+
+@media (max-width: 900px) {
+    .kanban {
+        grid-template-columns: 1fr;
+    }
+}
+
+.page-card input:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+/* ikona kalendára pri termíne úlohy */
+
+.task-due {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.task-due-icon {
+    width: 23px;
+    height: 23px;
+    flex-shrink: 0;
+    object-fit: contain;
+}

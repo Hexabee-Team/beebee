@@ -5,7 +5,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-/* lang switch */
+/* prepínač jazyka */
 
 if (isset($_GET["lang"]) && in_array($_GET["lang"], ["en", "sk"], true)) {
     $_SESSION["language"] = $_GET["lang"];
@@ -24,7 +24,7 @@ $slovakUrl = $_SERVER["PHP_SELF"] . "?" . http_build_query(
     array_merge($languageQuery, ["lang" => "sk"])
 );
 
-/* user info */
+/* údaje o používateľovi */
 
 $topbarUser = [
     "name" => $_SESSION["user_name"] ?? "Name",
@@ -37,7 +37,7 @@ if ($topbarName === "") {
     $topbarName = "User";
 }
 
-/* user initials */
+/* iniciály používateľa */
 
 $nameParts = preg_split('/\s+/', $topbarName);
 
@@ -51,19 +51,19 @@ if (count($nameParts) > 1) {
     );
 }
 
-/* avatar */
+/* profilový obrázok */
 
 $topbarAvatar = $topbarUser["avatar_url"];
 
-/* search */
+/* vyhľadávanie */
 
 $topbarPlaceholder = $topbarSearchPlaceholder ?? t("search");
 
-/* notifications */
+/* notifikácie */
 
 $unreadNotifications = (int) ($_SESSION["unread_notifications"] ?? 0);
 
-/* topbar class */
+/* trieda hornej lišty */
 
 $topbarClass = $topbarClass ?? "projects-topbar";
 
@@ -74,7 +74,7 @@ $topbarClass = $topbarClass ?? "projects-topbar";
     class="<?= htmlspecialchars($topbarClass, ENT_QUOTES, 'UTF-8') ?>"
 >
 
-    <!-- search -->
+    <!-- vyhľadávanie -->
 
     <form
         class="topbar-search"
@@ -96,11 +96,11 @@ $topbarClass = $topbarClass ?? "projects-topbar";
     </form>
 
 
-    <!-- user actions -->
+    <!-- akcie používateľa -->
 
     <section id="topbarActions" aria-label="User actions">
 
-        <!-- language switcher -->
+        <!-- prepínač jazyka -->
 
         <nav class="language-switcher" aria-label="Select language">
 
@@ -125,7 +125,7 @@ $topbarClass = $topbarClass ?? "projects-topbar";
         </nav>
 
 
-        <!-- notifications -->
+        <!-- notifikácie -->
 
         <button
             id="notificationbutton"
@@ -150,12 +150,17 @@ $topbarClass = $topbarClass ?? "projects-topbar";
         </button>
 
 
-        <!-- user profile -->
+        <!-- profil používateľa a menu -->
+
+        <section id="profilemenuwrap">
 
         <button
             id="profilebutton"
             type="button"
             aria-label="User profile"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-controls="profilemenu"
         >
 
             <span id="profileavatar">
@@ -189,6 +194,30 @@ $topbarClass = $topbarClass ?? "projects-topbar";
             </svg>
 
         </button>
+
+
+
+            <section id="profilemenu" role="menu" hidden>
+
+                <header class="profilemenu-head">
+                    <strong><?= htmlspecialchars($topbarName, ENT_QUOTES, 'UTF-8') ?></strong>
+                    <small><?= htmlspecialchars((string) ($_SESSION["user_email"] ?? ""), ENT_QUOTES, 'UTF-8') ?></small>
+                </header>
+
+                <a href="profile.php" role="menuitem" class="profilemenu-item">
+                    <?= htmlspecialchars(t("profile_settings"), ENT_QUOTES, 'UTF-8') ?>
+                </a>
+
+                <form method="POST" action="logout.php" class="logout-form">
+                    <?= csrf_field() ?>
+                    <button type="submit" role="menuitem" class="profilemenu-item profilemenu-logout">
+                        <?= htmlspecialchars(t("logout"), ENT_QUOTES, 'UTF-8') ?>
+                    </button>
+                </form>
+
+            </section>
+
+        </section>
 
     </section>
 

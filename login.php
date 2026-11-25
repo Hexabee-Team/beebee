@@ -1,7 +1,11 @@
 
 <?php
-session_start();
-require_once 'includes/database.php';
+require_once __DIR__ . '/includes/auth.php';
+
+/* už prihlásený používateľ nemá čo robiť na prihlasovaní */
+if (current_user_id() !== null) {
+    redirect('index.php');
+}
 
 $error = '';
 
@@ -11,10 +15,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($email === '' || $password === '') {
         $error = 'Please fill in all fields.';
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > EMAIL_MAX_LENGTH) {
         $error = 'Please enter a valid email address.';
     } else {
-        // Find user by email
+        // Nájdenie používateľa podľa e-mailu
         $stmt = $pdo->prepare(
             'SELECT id, name, password_hash FROM users WHERE email = :email'
         );
@@ -22,11 +26,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->execute(['email' => $email]);
         $user = $stmt->fetch();
 
-        // Verify password
+        // Overenie hesla
         if ($user && password_verify($password, $user['password_hash'])) {
             session_regenerate_id(true);
 
-            $_SESSION['user_id'] = $user['id'];
+            $_SESSION['user_id'] = (int) $user['id'];
             $_SESSION['user_name'] = $user['name'];
 
             header('Location: index.php');
@@ -48,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body>
 
-    <div id="ContainerStartText">
+    <section id="ContainerStartText">
         <img src="assets/logo.png" alt="Hexabee logo">
         <h1>Hexabee</h1>
 
@@ -58,22 +62,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <p>
             Organize your teams, manage projects and turn ideas into progress.
         </p>
-    </div>
+    </section>
 
-    <div id="ContainerRegister">
+    <section id="ContainerRegister">
 
-        <div id="ContainerChoose">
+        <section id="ContainerChoose">
             <a href="login.php" class="BoxChoose active">Sign in</a>
             <a href="register.php" class="BoxChoose">Sign up</a>
-        </div>
+        </section>
 
         <h1>Welcome back!</h1>
         <p>Log in to your Hexabee account.</p>
 
         <?php if ($error !== ''): ?>
-            <div id="ErrorMessage">
+            <section id="ErrorMessage" role="alert">
                 <p><?= htmlspecialchars($error) ?></p>
-            </div>
+            </section>
         <?php endif; ?>
 
         <form method="POST" action="login.php">
@@ -83,6 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 type="email"
                 id="email"
                 name="email"
+                maxlength="37"
                 required
                 value="<?= htmlspecialchars($_POST['email'] ?? '') ?>"
             >
@@ -99,7 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         </form>
 
-    </div>
+    </section>
 
 </body>
 </html>

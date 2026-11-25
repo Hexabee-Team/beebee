@@ -1,7 +1,11 @@
 
 <?php
-session_start();
-require_once 'includes/database.php';
+require_once __DIR__ . '/includes/auth.php';
+
+/* už prihlásený používateľ sa nemá registrovať znova */
+if (current_user_id() !== null) {
+    redirect('index.php');
+}
 
 $error = '';
 
@@ -13,14 +17,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($name === '' || $email === '' || $password === '') {
         $error = 'Please fill in all fields.';
+    } elseif (mb_strlen($name) > 100) {
+        $error = 'Name is too long (max 100 characters).';
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $error = 'Please enter a valid email address.';
+    } elseif (strlen($email) > EMAIL_MAX_LENGTH) {
+        $error = 'Email can have at most ' . EMAIL_MAX_LENGTH . ' characters.';
     } elseif (strlen($password) < 8) {
         $error = 'Password must contain at least 8 characters.';
+    } elseif (strlen($password) > 72) {
+        $error = 'Password can have at most 72 characters.';
     } elseif ($password !== $confirmPassword) {
         $error = 'Passwords do not match.';
     } else {
-        // Check whether the email is already registered
+        // Kontrola, či je e-mail už zaregistrovaný
         $check = $pdo->prepare(
             'SELECT id FROM users WHERE email = :email'
         );
@@ -29,28 +39,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($check->fetch()) {
             $error = 'This email is already registered.';
         } else {
-            // Hash the password before saving it
+            // Zahashovanie hesla pred uložením
             $passwordHash = password_hash(
                 $password,
                 PASSWORD_DEFAULT
             );
 
-            $insert = $pdo->prepare(
-                'INSERT INTO users (name, email, password_hash, role)
-                 VALUES (:name, :email, :password_hash, :role)'
-            );
+            try {
+                $insert = $pdo->prepare(
+                    'INSERT INTO users (name, email, password_hash, role)
+                     VALUES (:name, :email, :password_hash, :role)'
+                );
 
-            $insert->execute([
-                'name' => $name,
-                'email' => $email,
-                'password_hash' => $passwordHash,
-                'role' => 'student'
-            ]);
+                $insert->execute([
+                    'name' => $name,
+                    'email' => $email,
+                    'password_hash' => $passwordHash,
+                    'role' => 'student'
+                ]);
+            } catch (PDOException $e) {
+                // e-mail sa medzitým zaregistroval (UNIQUE), alebo iná chyba databázy
+                if ($e->getCode() === '23000') {
+                    $error = 'This email is already registered.';
+                } else {
+                    error_log($e->getMessage());
+                    $error = 'Registration failed. Please try again.';
+                }
+            }
 
-            // Log the user in after registration
+        }
+
+        if ($error === '') {
+
+            // Prihlásenie používateľa po registrácii
             session_regenerate_id(true);
 
-            $_SESSION['user_id'] = $pdo->lastInsertId();
+            $_SESSION['user_id'] = (int) $pdo->lastInsertId();
             $_SESSION['user_name'] = $name;
 
             header('Location: index.php');
@@ -69,20 +93,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="stylesheet" href="assets/css/auth.css">
 </head>
 <body>
-    <div id="ContainerStartText">
+    <section id="ContainerStartText">
         <img src="assets/logo.png" alt="logo.icon">
         <h1>Hexabee</h1>
         <br>
         <span>Build together.</span>
         <span>Get things done.</span>
         <p>Organize your teams, manage projects and turn ideas into progress.</p>
-    </div>
+    </section>
 
-    <div id="ContainerRegister">
-        <div id="ContainerChoose">
+    <section id="ContainerRegister">
+        <section id="ContainerChoose">
             <a href="login.php" class="BoxChoose">Sign in</a>
             <a href="register.php" class="BoxChoose active">Sign up</a>
-        </div>
+        </section>
         <h1>Create an account</h1>
         <p>Join HEXABEE and start managing your projects.</p>
 
@@ -110,6 +134,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 type="email"
                 id="email"
                 name="email"
+                maxlength="37"
                 required
                 value="<?= htmlspecialchars($_POST['email'] ?? '') ?>"
             >
@@ -132,7 +157,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <button type="submit">Create account</button>
         </form>
-    </div>
+    </section>
 
 </body>
 </html>

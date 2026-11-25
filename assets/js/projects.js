@@ -8,19 +8,27 @@ document.addEventListener("DOMContentLoaded", () => {
     let activeFilter = "all";
 
 
-    // filter and search projects
+    // filtrovanie a hľadanie projektov
 
     function updateProjects() {
+
         const query = (searchInput?.value || "").trim().toLowerCase();
+
         let visibleCount = 0;
+
         cards.forEach((card) => {
+
             const status = card.dataset.status || "";
+
             const searchableText =
                 `${card.dataset.name || ""} ${card.dataset.description || ""}`;
+
             const matchesFilter =
                 activeFilter === "all" || status === activeFilter;
+
             const matchesSearch =
                 searchableText.includes(query);
+
             const visible = matchesFilter && matchesSearch;
 
             card.hidden = !visible;
@@ -28,6 +36,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (visible) {
                 visibleCount++;
             }
+
         });
 
         if (emptyState) {
@@ -37,136 +46,160 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    // filter buttons
+    // tlačidlá filtra
 
     filterButtons.forEach((button) => {
+
         button.addEventListener("click", () => {
+
             activeFilter = button.dataset.filter || "all";
+
             filterButtons.forEach((item) => {
+
                 const isActive = item === button;
+
                 item.classList.toggle("active", isActive);
+
                 item.setAttribute(
                     "aria-pressed",
                     String(isActive)
                 );
+
             });
 
             updateProjects();
+
         });
+
     });
 
 
-    // search field
+    // pole vyhľadávania
 
     searchInput?.addEventListener("input", updateProjects);
 
 
-    // card three dot menus
+    // menu s tromi bodkami na kartách
 
     document.querySelectorAll(".project-menu-button").forEach((button) => {
+
         button.addEventListener("click", (event) => {
+
             event.stopPropagation();
+
             const menu = button.nextElementSibling;
             const shouldOpen = !menu.classList.contains("open");
+
+
             document.querySelectorAll(".project-menu.open").forEach((openMenu) => {
+
                 openMenu.classList.remove("open");
+
                 openMenu.previousElementSibling?.setAttribute(
                     "aria-expanded",
                     "false"
                 );
+
             });
 
 
             menu.classList.toggle("open", shouldOpen);
+
             button.setAttribute(
                 "aria-expanded",
                 String(shouldOpen)
             );
+
         });
+
     });
 
 
-    // close menus when clicking outside
+    // zatvorenie menu kliknutím mimo
 
     document.addEventListener("click", () => {
+
         document.querySelectorAll(".project-menu.open").forEach((menu) => {
+
             menu.classList.remove("open");
+
             menu.previousElementSibling?.setAttribute(
                 "aria-expanded",
                 "false"
             );
+
         });
+
     });
 
 
-    // menu actions
+    // okno na vytvorenie projektu
 
-    document.querySelectorAll(".project-menu button").forEach((actionButton) => {
-        actionButton.addEventListener("click", () => {
-            const action = actionButton.dataset.menuAction;
-            const card = actionButton.closest(".project-card");
-            const projectName =
-                card?.querySelector("h2")?.textContent || "Project";
-            if (action === "open") {
-                alert(
-                    `${projectName} — project details page is not connected yet.`
-                );
-            } else if (action === "edit") {
-                alert(
-                    `${projectName} — editing will be connected when the database is added.`
-                );
-            } else if (action === "archive") {
-                alert(
-                    `${projectName} — archiving will be connected when the database is added.`
-                );
-            }
-        });
-    });
-
-
-    // new project modal
     const modal = document.getElementById("projectModal");
+
     const openModalButton =
         document.getElementById("openProjectModal");
+
     const closeModalButton =
         document.getElementById("closeProjectModal");
+
+    const newProjectForm =
+        document.getElementById("newProjectForm");
+
     const nameInput =
         document.getElementById("newProjectName");
+
+
     function openModal() {
+
         if (!modal) return;
+
         modal.hidden = false;
+
         document.body.classList.add("modal-open");
+
         nameInput?.focus();
+
     }
 
 
     function closeModal() {
+
         if (!modal) return;
+
         modal.hidden = true;
+
         document.body.classList.remove("modal-open");
+
         openModalButton?.focus();
 
     }
 
 
     openModalButton?.addEventListener("click", openModal);
+
     closeModalButton?.addEventListener("click", closeModal);
 
 
-    // close modal when clicking outside
+    // zatvorenie okna kliknutím mimo
 
     modal?.addEventListener("click", (event) => {
+
         if (event.target === modal) {
             closeModal();
         }
+
     });
 
 
-    // close modal with sscape key
+    // zatvorenie okna klávesom Escape
 
     document.addEventListener("keydown", (event) => {
+
         if (event.key === "Escape" && modal && !modal.hidden) {
             closeModal();
         }
+
     });
+
 });

@@ -5,6 +5,10 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+if (empty($_SESSION["csrf_token"])) {
+    $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
+}
+
 /* lang switch */
 
 if (isset($_GET["lang"]) && in_array($_GET["lang"], ["en", "sk"], true)) {
@@ -12,10 +16,8 @@ if (isset($_GET["lang"]) && in_array($_GET["lang"], ["en", "sk"], true)) {
 }
 
 $currentLanguage = $_SESSION["language"] ?? "en";
-
 $languageQuery = $_GET;
 unset($languageQuery["lang"]);
-
 $englishUrl = $_SERVER["PHP_SELF"] . "?" . http_build_query(
     array_merge($languageQuery, ["lang" => "en"])
 );
@@ -65,14 +67,11 @@ $unreadNotifications = (int) ($_SESSION["unread_notifications"] ?? 0);
 
 /* topbar class */
 
-$topbarClass = $topbarClass ?? "projects-topbar";
-
-?>
+$topbarClass = $topbarClass ?? "projects-topbar";?>
 
 <header
     id="topbar"
-    class="<?= htmlspecialchars($topbarClass, ENT_QUOTES, 'UTF-8') ?>"
->
+    class="<?= htmlspecialchars($topbarClass, ENT_QUOTES, 'UTF-8') ?>">
 
     <!-- search -->
 
@@ -81,8 +80,7 @@ $topbarClass = $topbarClass ?? "projects-topbar";
         id="topbarSearch"
         role="search"
         action="search.php"
-        method="GET"
-    >
+        method="GET">
 
         <span class="search-symbol" aria-hidden="true"></span>
 
@@ -90,8 +88,7 @@ $topbarClass = $topbarClass ?? "projects-topbar";
             type="search"
             name="searchbar"
             placeholder="<?= htmlspecialchars($topbarPlaceholder, ENT_QUOTES, 'UTF-8') ?>"
-            aria-label="<?= htmlspecialchars(t("search"), ENT_QUOTES, 'UTF-8') ?>"
-        >
+            aria-label="<?= htmlspecialchars(t("search"), ENT_QUOTES, 'UTF-8') ?>">
 
     </form>
 
@@ -103,26 +100,13 @@ $topbarClass = $topbarClass ?? "projects-topbar";
         <!-- language switcher -->
 
         <nav class="language-switcher" aria-label="Select language">
-
-            <a
-                href="<?= htmlspecialchars($englishUrl, ENT_QUOTES, 'UTF-8') ?>"
+        <a href="<?= htmlspecialchars($englishUrl, ENT_QUOTES, 'UTF-8') ?>"
                 class="<?= $currentLanguage === 'en' ? 'active' : '' ?>"
-                <?= $currentLanguage === 'en' ? 'aria-current="true"' : '' ?>
-            >
-                EN
-            </a>
-
+                <?= $currentLanguage === 'en' ? 'aria-current="true"' : '' ?>>EN</a>
             <span aria-hidden="true">|</span>
-
-            <a
-                href="<?= htmlspecialchars($slovakUrl, ENT_QUOTES, 'UTF-8') ?>"
+            <a href="<?= htmlspecialchars($slovakUrl, ENT_QUOTES, 'UTF-8') ?>"
                 class="<?= $currentLanguage === 'sk' ? 'active' : '' ?>"
-                <?= $currentLanguage === 'sk' ? 'aria-current="true"' : '' ?>
-            >
-                SK
-            </a>
-
-        </nav>
+                <?= $currentLanguage === 'sk' ? 'aria-current="true"' : '' ?>>SK</a></nav>
 
 
         <!-- notifications -->
@@ -130,21 +114,16 @@ $topbarClass = $topbarClass ?? "projects-topbar";
         <button
             id="notificationbutton"
             type="button"
-            aria-label="<?= htmlspecialchars(t("notifications"), ENT_QUOTES, 'UTF-8') ?>"
-        >
+            aria-label="<?= htmlspecialchars(t("notifications"), ENT_QUOTES, 'UTF-8') ?>">
 
             <svg viewBox="0 0 24 24" aria-hidden="true">
-
                 <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
-
                 <path d="M10 21h4"></path>
 
             </svg>
 
             <?php if ($unreadNotifications > 0): ?>
-
                 <span id="notificationdot"></span>
-
             <?php endif; ?>
 
         </button>
@@ -155,41 +134,56 @@ $topbarClass = $topbarClass ?? "projects-topbar";
         <button
             id="profilebutton"
             type="button"
-            aria-label="User profile"
-        >
+            aria-label="User profile">
 
             <span id="profileavatar">
 
                 <?php if (!empty($topbarAvatar)): ?>
-
                     <img
                         src="<?= htmlspecialchars($topbarAvatar, ENT_QUOTES, 'UTF-8') ?>"
                         alt="<?= htmlspecialchars($topbarName, ENT_QUOTES, 'UTF-8') ?>"
-                        onerror="this.style.display='none'; this.parentElement.textContent='<?= htmlspecialchars($topbarInitials, ENT_QUOTES, 'UTF-8') ?>';"
-                    >
+                        onerror="this.style.display='none'; this.parentElement.textContent
+                        ='<?= htmlspecialchars($topbarInitials, ENT_QUOTES, 'UTF-8') ?>';">
 
                 <?php else: ?>
 
-                    <?= htmlspecialchars($topbarInitials, ENT_QUOTES, 'UTF-8') ?>
-
-                <?php endif; ?>
-
+                    <?= htmlspecialchars($topbarInitials, ENT_QUOTES, 'UTF-8') ?><?php endif; ?>
             </span>
 
 
-            <span id="profilename">
-                <?= htmlspecialchars($topbarName, ENT_QUOTES, 'UTF-8') ?>
-            </span>
-
+            <span id="profilename"><?= htmlspecialchars($topbarName, ENT_QUOTES, 'UTF-8') ?></span>
 
             <svg id="chevron" viewBox="0 0 24 24" aria-hidden="true">
-
                 <path d="m7 10 5 5 5-5"></path>
-
             </svg>
-
         </button>
-
     </section>
 
+      <!-- profile menu -->
+    <section id="profilemenu" role="menu" hidden>
+
+    <header class="profilemenu-head">
+        <strong><?= htmlspecialchars($topbarName, ENT_QUOTES, 'UTF-8') ?></strong>
+        <small><?= htmlspecialchars((string) ($_SESSION["user_email"] ?? ""), ENT_QUOTES, 'UTF-8') ?></small>
+    </header>
+
+    <nav class="profilemenu-links">
+        <a href="profile.php" role="menuitem" class="profilemenu-item">My profile</a>
+        <a href="account_settings.php" role="menuitem" class="profilemenu-item">Account settings</a>
+        <a href="privacy_security.php" role="menuitem" class="profilemenu-item">Privacy & security</a>
+        <a href="help.php" role="menuitem" class="profilemenu-item">Help & support</a>
+
+    </nav>
+
+    <form method="POST" action="logout.php" class="logout-form">
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="<?= htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, "UTF-8") ?>">
+        <button type="submit" role="menuitem" class="profilemenu-item profilemenu-logout">
+            Log out
+        </button>
+    </form>
+
+</section>
 </header>

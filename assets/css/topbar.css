@@ -170,7 +170,6 @@
 
     border: 1px solid white;
     border-radius: 50%;
-
     background: #e9c747;
 }
 
@@ -246,7 +245,6 @@
 
 }
 
-
 @media (max-width: 600px) {
 
     #topbar {
@@ -296,4 +294,110 @@
 
 .language-switcher a.active {
     font-weight: 800;
+}
+/* profile menu */
+
+#profilemenu {
+    position: absolute;
+    top: 68px;
+    right: 28px;
+    z-index: 200;
+
+    width: 265px;
+    padding: 10px;
+
+    background: rgba(255, 255, 255, 0.97);
+    border: 1px solid var(--bee-border);
+    border-radius: 17px;
+
+    box-shadow: 0 12px 35px rgba(48, 51, 46, 0.10);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+#profilemenu[hidden] {
+    display: none !important;
+}
+
+/* user info */
+
+.profilemenu-head {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
+    padding: 13px 12px 15px;
+    margin-bottom: 7px;
+
+    border-bottom: 1px solid #f0eee7;
+}
+
+.profilemenu-head strong {
+    color: var(--bee-text);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.profilemenu-head small {
+    color: var(--bee-muted);
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+/* menu links */
+
+.profilemenu-links {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.profilemenu-item {
+    display: flex;
+    align-items: center;
+
+    width: 100%;
+    min-height: 41px;
+    padding: 0 12px;
+
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+
+    color: #55574f;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    text-align: left;
+    text-decoration: none;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        padding-left 0.2s ease;
+}
+
+.profilemenu-item:hover {
+    background: var(--bee-yellow-light);
+    color: var(--bee-text);
+    padding-left: 16px;
+}
+
+/* log out */
+
+.logout-form {
+    margin-top: 7px;
+    padding-top: 7px;
+    border-top: 1px solid #f0eee7;
+}
+
+.profilemenu-logout {
+    color: #b66b59;
+}
+
+.profilemenu-logout:hover {
+    background: #fff0ec;
+    color: #a64e3d;
 }

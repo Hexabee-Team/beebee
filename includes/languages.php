@@ -4,6 +4,8 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+require_once __DIR__ . "/cookies.php"; // NOVÉ
+
 /* available lang */
 
 $availableLanguages = ["en", "sk"];
@@ -15,6 +17,21 @@ if (isset($_GET["lang"])) {
 
     if (in_array($selectedLanguage, $availableLanguages, true)) {
         $_SESSION["language"] = $selectedLanguage;
+
+        // NOVÉ – ulož jazyk do cookie, ak dal "Accept all"
+        if (cookie_consent() === "all") {
+            set_app_cookie(LANG_COOKIE, $selectedLanguage, 365, false);
+        }
+    }
+}
+
+/* NOVÉ – jazyk z cookie, ak ešte nie je v session */
+
+if (empty($_SESSION["language"])) {
+    $cookieLang = $_COOKIE[LANG_COOKIE] ?? "";
+
+    if (in_array($cookieLang, $availableLanguages, true)) {
+        $_SESSION["language"] = $cookieLang;
     }
 }
 
@@ -33,7 +50,7 @@ if (!file_exists($languageFile)) {
 
 $translations = require $languageFile;
 
-/* rranslation func */
+/* translation func */
 
 function t(string $key): string
 {

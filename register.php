@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 require_once 'includes/database.php';
@@ -133,6 +132,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <button type="submit">Create account</button>
         </form>
     </div>
-
+<?php include __DIR__ . "/includes/cookie_banner.php"; ?>
 </body>
 </html>

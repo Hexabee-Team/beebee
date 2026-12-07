@@ -222,3 +222,42 @@ body {
         max-width: 420px;
     }
 }
+
+#AuthLanguageSwitch {
+    position: fixed;
+    top: 28px;
+    right: 30px;
+    z-index: 200;
+}
+
+#AuthLanguageSwitch.language-switcher {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 600;
+    color: #aaa69b;
+}
+
+#AuthLanguageSwitch.language-switcher a {
+    color: #8d897f;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+#AuthLanguageSwitch.language-switcher a:hover,
+#AuthLanguageSwitch.language-switcher a.active {
+    color: var(--bee-text, #30332e);
+}
+
+#AuthLanguageSwitch.language-switcher a.active {
+    font-weight: 800;
+}
+
+@media (max-width: 800px) {
+    #AuthLanguageSwitch {
+        top: 16px;
+        right: 18px;
+    }
+}

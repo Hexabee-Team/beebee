@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once 'includes/languages.php';
 require_once 'includes/database.php';
 require_once 'includes/cookies.php';
 
@@ -15,9 +15,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = $_POST['password'] ?? '';
 
     if ($email === '' || $password === '') {
-        $error = 'Please fill in all fields.';
+        $error = t('auth_error_required');
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $error = 'Please enter a valid email address.';
+        $error = t('auth_error_email');
     } else {
         // Find user by email
         $stmt = $pdo->prepare(
@@ -42,43 +42,58 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Location: index.php');
             exit;
         } else {
-            $error = 'Incorrect email or password.';
+            $error = t('auth_error_login');
         }
     }
 }
 ?>
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?= htmlspecialchars($currentLanguage) ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign in | Hexabee</title>
+    <title><?= htmlspecialchars(t("auth_sign_in")) ?> | Hexabee</title>
     <link rel="stylesheet" href="assets/css/auth.css">
 </head>
 <body>
+    <?php
+    $languageQuery = $_GET;
+    unset($languageQuery["lang"]);
+    $englishUrl = $_SERVER["PHP_SELF"] . "?" . http_build_query(array_merge($languageQuery, ["lang" => "en"]));
+    $slovakUrl = $_SERVER["PHP_SELF"] . "?" . http_build_query(array_merge($languageQuery, ["lang" => "sk"]));
+    ?>
+    <nav id="AuthLanguageSwitch" class="language-switcher" aria-label="Select language">
+        <a href="<?= htmlspecialchars($englishUrl, ENT_QUOTES, 'UTF-8') ?>"
+           class="<?= $currentLanguage === 'en' ? 'active' : '' ?>"
+           <?= $currentLanguage === 'en' ? 'aria-current="true"' : '' ?>>EN</a>
+        <span aria-hidden="true">|</span>
+        <a href="<?= htmlspecialchars($slovakUrl, ENT_QUOTES, 'UTF-8') ?>"
+           class="<?= $currentLanguage === 'sk' ? 'active' : '' ?>"
+           <?= $currentLanguage === 'sk' ? 'aria-current="true"' : '' ?>>SK</a>
+    </nav>
 
     <div id="ContainerStartText">
         <img src="assets/logo.png" alt="Hexabee logo">
         <h1>Hexabee</h1>
 
-        <span>Build together.</span>
-        <span>Get things done.</span>
+        <span><?= htmlspecialchars(t("auth_tagline_1")) ?></span>
+        <span><?= htmlspecialchars(t("auth_tagline_2")) ?></span>
 
         <p>
-            Organize your teams, manage projects and turn ideas into progress.
+            <?= htmlspecialchars(t("auth_intro")) ?>
         </p>
     </div>
 
     <div id="ContainerRegister">
 
         <div id="ContainerChoose">
-            <a href="login.php" class="BoxChoose active">Sign in</a>
-            <a href="register.php" class="BoxChoose">Sign up</a>
+            <a href="login.php" class="BoxChoose active"><?= htmlspecialchars(t("auth_sign_in")) ?></a>
+            <a href="register.php" class="BoxChoose"><?= htmlspecialchars(t("auth_sign_up")) ?></a>
         </div>
 
-        <h1>Welcome back!</h1>
-        <p>Log in to your Hexabee account.</p>
+        <h1><?= htmlspecialchars(t("auth_welcome")) ?></h1>
+        <p><?= htmlspecialchars(t("auth_login_subtitle")) ?></p>
 
         <?php if ($error !== ''): ?>
             <div id="ErrorMessage">
@@ -88,7 +103,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <form method="POST" action="login.php">
 
-            <label for="email">Email</label>
+            <label for="email"><?= htmlspecialchars(t("auth_email")) ?></label>
             <input
                 type="email"
                 id="email"
@@ -97,7 +112,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 value="<?= htmlspecialchars($_POST['email'] ?? '') ?>"
             >
 
-            <label for="password">Password</label>
+            <label for="password"><?= htmlspecialchars(t("auth_password")) ?></label>
             <input
                 type="password"
                 id="password"
@@ -107,10 +122,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <label class="remember-me">
                 <input type="checkbox" name="remember_me" value="1"
                     <?= !empty($_POST['remember_me']) ? 'checked' : '' ?>>
-                Remember me
+                <?= htmlspecialchars(t("auth_remember")) ?>
             </label>
 
-            <button type="submit">Log in →</button>
+            <button type="submit"><?= htmlspecialchars(t("auth_login_button")) ?></button>
 
         </form>
 

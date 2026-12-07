@@ -168,5 +168,6 @@ $teams = $stmt->fetchAll();
             </form>
         </div>
     </section>
+<?php include __DIR__ . "/includes/cookie_banner.php"; ?>
 </body>
 </html>

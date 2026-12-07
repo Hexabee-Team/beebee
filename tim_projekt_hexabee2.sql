@@ -306,8 +306,7 @@ CREATE TABLE `webhook_deliveries` (
 --
 DROP TABLE IF EXISTS `v_task_progress`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `v_task_progress`  AS SELECT `t`.`id` AS `task_id`, count(`s`.`id`) AS `subtasks_total`, coalesce(sum(`s`.`is_done`),0) AS `subtasks_done`, CASE WHEN `t`.`status` = 'done' THEN 100 WHEN count(`s`.`id`) = 0 THEN 0 ELSE round(100 * sum(`s`.`is_done`) / count(`s`.`id`),0) END AS `progress_pct` FROM (`tasks` `t` left join `subtasks` `s` on(`s`.`task_id` = `t`.`id`)) GROUP BY `t`.`id`, `t`.`status` ;
-
+CREATE ALGORITHM=UNDEFINED SQL SECURITY INVOKER VIEW `v_task_progress`  AS SELECT `t`.`id` AS `task_id`, count(`s`.`id`) AS `subtasks_total`, coalesce(sum(`s`.`is_done`),0) AS `subtasks_done`, CASE WHEN `t`.`status` = 'done' THEN 100 WHEN count(`s`.`id`) = 0 THEN 0 ELSE round(100 * sum(`s`.`is_done`) / count(`s`.`id`),0) END AS `progress_pct` FROM (`tasks` `t` left join `subtasks` `s` on(`s`.`task_id` = `t`.`id`)) GROUP BY `t`.`id`, `t`.`status` ;
 -- --------------------------------------------------------
 
 --
@@ -315,8 +314,7 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW 
 --
 DROP TABLE IF EXISTS `v_teacher_overview`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `v_teacher_overview`  AS SELECT `tm`.`id` AS `team_id`, `tm`.`name` AS `team_name`, (select count(0) from `team_members` `m` where `m`.`team_id` = `tm`.`id`) AS `members`, count(`t`.`id`) AS `tasks_total`, coalesce(sum(`t`.`status` = 'todo'),0) AS `todo`, coalesce(sum(`t`.`status` = 'in_progress'),0) AS `in_progress`, coalesce(sum(`t`.`status` = 'done'),0) AS `done`, coalesce(round(100 * sum(`t`.`status` = 'done') / nullif(count(`t`.`id`),0),0),0) AS `done_pct`, max(`t`.`updated_at`) AS `last_activity` FROM (`teams` `tm` left join `tasks` `t` on(`t`.`team_id` = `tm`.`id`)) GROUP BY `tm`.`id`, `tm`.`name` ;
-
+CREATE ALGORITHM=UNDEFINED SQL SECURITY INVOKER VIEW `v_teacher_overview`  AS SELECT `tm`.`id` AS `team_id`, `tm`.`name` AS `team_name`, (select count(0) from `team_members` `m` where `m`.`team_id` = `tm`.`id`) AS `members`, count(`t`.`id`) AS `tasks_total`, coalesce(sum(`t`.`status` = 'todo'),0) AS `todo`, coalesce(sum(`t`.`status` = 'in_progress'),0) AS `in_progress`, coalesce(sum(`t`.`status` = 'done'),0) AS `done`, coalesce(round(100 * sum(`t`.`status` = 'done') / nullif(count(`t`.`id`),0),0),0) AS `done_pct`, max(`t`.`updated_at`) AS `last_activity` FROM (`teams` `tm` left join `tasks` `t` on(`t`.`team_id` = `tm`.`id`)) GROUP BY `tm`.`id`, `tm`.`name` ;
 --
 -- Kľúče pre exportované tabuľky
 --
@@ -634,14 +632,8 @@ ALTER TABLE `webhooks`
 ALTER TABLE `webhook_deliveries`
   ADD CONSTRAINT `webhook_deliveries_ibfk_1` FOREIGN KEY (`webhook_id`) REFERENCES `webhooks` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `webhook_deliveries_ibfk_2` FOREIGN KEY (`activity_id`) REFERENCES `activity_log` (`id`) ON DELETE SET NULL;
-COMMIT;
 
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
-
-
-/*CREATE TABLE remember_tokens (
+CREATE TABLE remember_tokens (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   user_id INT(10) UNSIGNED NOT NULL,
   selector CHAR(24) NOT NULL UNIQUE,
@@ -650,4 +642,10 @@ COMMIT;
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_remember_user FOREIGN KEY (user_id)
     REFERENCES users(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;*/
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+COMMIT;
+
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;

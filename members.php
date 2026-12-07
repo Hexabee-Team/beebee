@@ -170,6 +170,6 @@ $members = $membersStmt->fetchAll(PDO::FETCH_ASSOC);
         </section>
 
     </main>
-
+<?php include __DIR__ . "/includes/cookie_banner.php"; ?>
 </body>
 </html>

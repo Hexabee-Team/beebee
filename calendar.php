@@ -494,6 +494,6 @@ $topbarSearchPlaceholder = t("search_calendar");
         </section>
 
     </main>
-
+<?php include __DIR__ . "/includes/cookie_banner.php"; ?>
 </body>
 </html>

@@ -566,6 +566,6 @@ unset($project);
         </section>
 
     </section>
-
+<?php include __DIR__ . "/includes/cookie_banner.php"; ?>
 </body>
 </html>

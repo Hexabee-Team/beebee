@@ -166,6 +166,30 @@ body {
     transform: scale(0.98);
 }
 
+#ContainerRegister .remember-me {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 16px;
+    font-size: 13px;
+    font-weight: 400;
+    color: #555;
+    cursor: pointer;
+}
+
+#ContainerRegister .remember-me input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    padding: 0;
+    accent-color: #ffc629;
+    cursor: pointer;
+}
+
+#ContainerRegister .remember-me input:focus {
+    box-shadow: none;
+}
+
 
 @media (max-width: 800px) {
     body {

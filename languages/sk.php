@@ -195,4 +195,7 @@ return [
     "email" => "E-mail",
     "joined" => "Členom od",
     "role" => "Rola",
+    "todo" => "Na spracovanie",
+    "task_delete_confirm" => "Odstrániť túto úlohu? Táto akcia sa nedá vrátiť.",
+    "month_names" => "Január,Február,Marec,Apríl,Máj,Jún,Júl,August,September,Október,November,December",
 ];

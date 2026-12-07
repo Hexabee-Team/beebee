@@ -1,7 +1,7 @@
 <?php
 
 $host = 'localhost';
-$dbname = 'hexabee';
+$dbname = 'tim_projekt_hexabee2';
 $username = 'root';
 $password = '';
 

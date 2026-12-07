@@ -195,4 +195,7 @@ return [
     "email" => "Email",
     "joined" => "Joined",
     "role" => "Role",
+    "todo" => "To do",
+    "task_delete_confirm" => "Delete this task? This action cannot be undone.",
+    "month_names" => "January,February,March,April,May,June,July,August,September,October,November,December",
 ];

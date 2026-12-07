@@ -1,6 +1,12 @@
 <?php
 session_start();
 require_once 'includes/database.php';
+require_once 'includes/cookies.php';
+
+if (remember_me_login($pdo)) {
+    header('Location: index.php');
+    exit;
+}
 
 $error = '';
 
@@ -15,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         // Find user by email
         $stmt = $pdo->prepare(
-            'SELECT id, name, password_hash FROM users WHERE email = :email'
+            'SELECT id, name, email, password_hash FROM users WHERE email = :email'
         );
 
         $stmt->execute(['email' => $email]);
@@ -27,6 +33,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $_SESSION['user_id'] = $user['id'];
             $_SESSION['user_name'] = $user['name'];
+            $_SESSION['user_email'] = $user['email'];
+            
+            if (!empty($_POST['remember_me'])) {
+                remember_me_create($pdo, (int) $user['id']);
+            }
 
             header('Location: index.php');
             exit;
@@ -93,12 +104,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 name="password"
                 required
             >
+            <label class="remember-me">
+                <input type="checkbox" name="remember_me" value="1"
+                    <?= !empty($_POST['remember_me']) ? 'checked' : '' ?>>
+                Remember me
+            </label>
 
             <button type="submit">Log in →</button>
 
         </form>
 
     </div>
-
+<?php include __DIR__ . "/includes/cookie_banner.php"; ?>
 </body>
 </html>

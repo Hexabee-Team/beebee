@@ -496,5 +496,6 @@ $upcomingEvents = array_slice($upcomingEvents, 0, 4);
             <?php endforeach; ?>
         </section>
     </aside>
+<?php include __DIR__ . "/includes/cookie_banner.php"; ?>
 </body>
 </html>

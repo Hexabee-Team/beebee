@@ -9,6 +9,9 @@ $userId = (int)($_SESSION['user_id'] ?? 0);
 $topbarSearchPlaceholder = t('search');
 $topbarClass = 'tasks-topbar';
 
+$dateFormat    = ($currentLanguage === 'sk') ? 'j. n. Y' : 'M j, Y';
+$commentFormat = ($currentLanguage === 'sk') ? 'j. n. · H:i' : 'M j · H:i';
+
 if ($userId <= 0) {
     header('Location: login.php');
     exit;
@@ -52,7 +55,7 @@ function canAccessTask(PDO $pdo, int $taskId, int $userId): bool {
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!hash_equals($csrf, (string)($_POST['csrf_token'] ?? ''))) {
-        $error = 'Session expired. Refresh the page and try again.';
+        $error = t('session_expired');
     } else {
         try {
             $action = (string)($_POST['action'] ?? '');
@@ -71,15 +74,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $dueDate = trim((string)($_POST['due_date'] ?? ''));
 
                 if ($title === '' || mb_strlen($title) > 190) {
-                    throw new RuntimeException('Task name is required (max. 190 characters).');
+                    throw new RuntimeException(t('task_name_required'));
                 }
 
                 if (!in_array($status, ['todo', 'in_progress', 'done'], true)) {
-                    throw new RuntimeException('Invalid task status.');
+                    throw new RuntimeException(t('invalid_task_status'));
                 }
 
                 if (!in_array($priority, ['low', 'medium', 'high'], true)) {
-                    throw new RuntimeException('Invalid task priority.');
+                    throw new RuntimeException(t('invalid_task_priority'));
                 }
 
                 $member = $pdo->prepare(
@@ -92,7 +95,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ]);
 
                 if (!$member->fetchColumn()) {
-                    throw new RuntimeException('You are not a member of this team.');
+                    throw new RuntimeException(t('not_team_member'));
                 }
 
                 if ($projectId > 0) {
@@ -106,7 +109,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ]);
 
                     if (!$project->fetchColumn()) {
-                        throw new RuntimeException('Selected project does not belong to this team.');
+                        throw new RuntimeException(t('project_not_in_team'));
                     }
                 }
 
@@ -121,7 +124,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ]);
 
                     if (!$assignee->fetchColumn()) {
-                        throw new RuntimeException('Assignee must be a member of the selected team.');
+                        throw new RuntimeException(t('assignee_not_in_team'));
                     }
                 }
 
@@ -129,7 +132,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $date = DateTime::createFromFormat('Y-m-d', $dueDate);
 
                     if (!$date || $date->format('Y-m-d') !== $dueDate) {
-                        throw new RuntimeException('Invalid due date.');
+                        throw new RuntimeException(t('invalid_due_date'));
                     }
                 }
 
@@ -144,7 +147,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 if ($taskId > 0) {
                     if (!canAccessTask($pdo, $taskId, $userId)) {
-                        throw new RuntimeException('You cannot edit this task.');
+                        throw new RuntimeException(t('cannot_edit_task'));
                     }
 
                     $q = $pdo->prepare(
@@ -174,7 +177,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         'id' => $taskId
                     ]);
 
-                    $success = 'Task updated.';
+                    $success = t('task_updated');
                 } else {
                     $q = $pdo->prepare(
                         'INSERT INTO tasks
@@ -198,7 +201,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         'completed' => $completedAt
                     ]);
 
-                    $success = 'Task created.';
+                    $success = t('task_created');
                 }
             }
 
@@ -208,11 +211,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $body = trim((string)($_POST['body'] ?? ''));
 
                 if (!canAccessTask($pdo, $taskId, $userId)) {
-                    throw new RuntimeException('You cannot comment on this task.');
+                    throw new RuntimeException(t('cannot_comment_task'));
                 }
 
                 if ($body === '' || mb_strlen($body) > 5000) {
-                    throw new RuntimeException('Comment cannot be empty and must be under 5000 characters.');
+                    throw new RuntimeException(t('comment_length_error'));
                 }
 
                 $q = $pdo->prepare(
@@ -226,7 +229,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'body' => $body
                 ]);
 
-                $success = 'Comment added.';
+                $success = t('comment_added');
             }
 
             /* status update */
@@ -238,7 +241,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     !in_array($status, ['todo', 'in_progress', 'done'], true)
                     || !canAccessTask($pdo, $taskId, $userId)
                 ) {
-                    throw new RuntimeException('Invalid task or status.');
+                    throw new RuntimeException(t('invalid_task_or_status'));
                 }
 
                 $q = $pdo->prepare(
@@ -256,7 +259,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'id' => $taskId
                 ]);
 
-                $success = 'Task status updated.';
+                $success = t('task_status_updated');
             }
 
             /* delete task */
@@ -264,7 +267,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $taskId = (int)($_POST['task_id'] ?? 0);
 
                 if (!canAccessTask($pdo, $taskId, $userId)) {
-                    throw new RuntimeException('You cannot delete this task.');
+                    throw new RuntimeException(t('cannot_delete_task'));
                 }
 
                 $q = $pdo->prepare(
@@ -278,16 +281,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ]);
 
                 if (!$q->rowCount()) {
-                    throw new RuntimeException('Only the task creator can delete it.');
+                    throw new RuntimeException(t('only_creator_can_delete'));
                 }
 
-                $success = 'Task deleted.';
+                $success = t('task_deleted');
             }
 
         } catch (Throwable $e) {
             $error = $e instanceof RuntimeException
                 ? $e->getMessage()
-                : 'Something went wrong. Check the database connection and try again.';
+                : t('task_general_error');
         }
     }
 }
@@ -538,11 +541,11 @@ foreach ($tasks as $task) {
 
             <header class="page-heading">
                 <div>
-                    <h1>My Tasks</h1>
+                    <h1><?= t('my_tasks') ?></h1>
                 </div>
 
                 <button class="btn btn-primary" type="button" data-open-task>
-                    ＋ New task
+                    ＋ <?= t('new_task') ?>
                 </button>
             </header>
 
@@ -555,30 +558,30 @@ foreach ($tasks as $task) {
             <?php endif; ?>
 
             <!-- task stats -->
-            <section class="stats-grid" aria-label="Task overview">
+            <section class="stats-grid" aria-label="<?= h(t('task_overview')) ?>">
 
                 <article class="stat-card">
-                    <span class="stat-label">Visible tasks</span>
+                    <span class="stat-label"><?= t('visible_tasks') ?></span>
                     <strong><?= count($tasks) ?></strong>
-                    <span class="stat-foot">In your workspace</span>
+                    <span class="stat-foot"><?= t('in_your_workspace') ?></span>
                 </article>
 
                 <article class="stat-card">
-                    <span class="stat-label">To do</span>
+                    <span class="stat-label"><?= t('todo') ?></span>
                     <strong><?= $counts['todo'] ?></strong>
-                    <span class="stat-foot">Waiting to start</span>
+                    <span class="stat-foot"><?= t('waiting_to_start') ?></span>
                 </article>
 
                 <article class="stat-card">
-                    <span class="stat-label">In progress</span>
+                    <span class="stat-label"><?= t('in_progress') ?></span>
                     <strong><?= $counts['in_progress'] ?></strong>
-                    <span class="stat-foot">Currently active</span>
+                    <span class="stat-foot"><?= t('currently_active') ?></span>
                 </article>
 
                 <article class="stat-card">
-                    <span class="stat-label">Completed</span>
+                    <span class="stat-label"><?= t('completed') ?></span>
                     <strong><?= $counts['done'] ?></strong>
-                    <span class="stat-foot">Nice work</span>
+                    <span class="stat-foot"><?= t('nice_work') ?></span>
                 </article>
 
             </section>
@@ -589,17 +592,17 @@ foreach ($tasks as $task) {
                 <div class="panel-top">
 
                     <div>
-                        <h2>Task list</h2>
+                        <h2><?= t('task_list') ?></h2>
                         <p>
-                            <?= count($tasks) ?> matching
-                            <?= count($tasks) === 1 ? 'task' : 'tasks' ?>
+                            <?= count($tasks) ?> <?= t('matching') ?>
+                            <?= count($tasks) === 1 ? t('task_singular') : t('task_plural') ?>
                         </p>
                     </div>
 
                     <form class="filters" method="get">
 
-                        <select name="team" aria-label="Filter by team">
-                            <option value="0">All teams</option>
+                        <select name="team" aria-label="<?= h(t('filter_by_team')) ?>">
+                            <option value="0"><?= t('all_teams') ?></option>
 
                             <?php foreach ($teams as $team): ?>
                                 <option
@@ -611,24 +614,24 @@ foreach ($tasks as $task) {
                             <?php endforeach; ?>
                         </select>
 
-                        <select name="status" aria-label="Filter by status">
-                            <option value="all">All statuses</option>
-                            <option value="todo" <?= $statusFilter === 'todo' ? 'selected' : '' ?>>To do</option>
-                            <option value="in_progress" <?= $statusFilter === 'in_progress' ? 'selected' : '' ?>>In progress</option>
-                            <option value="done" <?= $statusFilter === 'done' ? 'selected' : '' ?>>Done</option>
+                        <select name="status" aria-label="<?= h(t('filter_by_status')) ?>">
+                            <option value="all"><?= t('all_statuses') ?></option>
+                            <option value="todo" <?= $statusFilter === 'todo' ? 'selected' : '' ?>><?= t('todo') ?></option>
+                            <option value="in_progress" <?= $statusFilter === 'in_progress' ? 'selected' : '' ?>><?= t('in_progress') ?></option>
+                            <option value="done" <?= $statusFilter === 'done' ? 'selected' : '' ?>><?= t('done') ?></option>
                         </select>
 
-                        <select name="priority" aria-label="Filter by priority">
-                            <option value="all">All priorities</option>
-                            <option value="high" <?= $priorityFilter === 'high' ? 'selected' : '' ?>>High</option>
-                            <option value="medium" <?= $priorityFilter === 'medium' ? 'selected' : '' ?>>Medium</option>
-                            <option value="low" <?= $priorityFilter === 'low' ? 'selected' : '' ?>>Low</option>
+                        <select name="priority" aria-label="<?= h(t('filter_by_priority')) ?>">
+                            <option value="all"><?= t('all_priorities') ?></option>
+                            <option value="high" <?= $priorityFilter === 'high' ? 'selected' : '' ?>><?= t('high') ?></option>
+                            <option value="medium" <?= $priorityFilter === 'medium' ? 'selected' : '' ?>><?= t('medium') ?></option>
+                            <option value="low" <?= $priorityFilter === 'low' ? 'selected' : '' ?>><?= t('low') ?></option>
                         </select>
 
                         <input type="hidden" name="view" value="<?= h($view) ?>">
 
-                        <button class="btn btn-light" type="submit">Filter</button>
-                        <a class="clear-link" href="tasks.php">Clear</a>
+                        <button class="btn btn-light" type="submit"><?= t('filter') ?></button>
+                        <a class="clear-link" href="tasks.php"><?= t('clear') ?></a>
 
                     </form>
                 </div>
@@ -636,11 +639,11 @@ foreach ($tasks as $task) {
                 <?php if (!$tasks): ?>
 
                     <div class="empty-state">
-                        <h3>No tasks found</h3>
-                        <p>Create a task or adjust your filters to see your work here.</p>
+                        <h3><?= t('no_tasks_found') ?></h3>
+                        <p><?= t('no_tasks_description') ?></p>
 
                         <button class="btn btn-primary" type="button" data-open-task>
-                            Create your first task
+                            <?= t('create_first_task') ?>
                         </button>
                     </div>
 
@@ -652,12 +655,12 @@ foreach ($tasks as $task) {
 
                             <thead>
                                 <tr>
-                                    <th>Task</th>
-                                    <th>Team / project</th>
-                                    <th>Assignee</th>
-                                    <th>Priority</th>
-                                    <th>Due date</th>
-                                    <th>Status</th>
+                                    <th><?= t('task') ?></th>
+                                    <th><?= t('team_project') ?></th>
+                                    <th><?= t('assignee') ?></th>
+                                    <th><?= t('priority') ?></th>
+                                    <th><?= t('due_date') ?></th>
+                                    <th><?= t('status') ?></th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -677,10 +680,10 @@ foreach ($tasks as $task) {
                                             </a>
 
                                             <span class="task-subline">
-                                                <?= h($task['creator_name'] ?? 'Unknown') ?>
+                                                <?= h($task['creator_name'] ?? t('unknown')) ?>
                                                 ·
                                                 <a href="tasks.php?<?= h(http_build_query(array_merge($_GET, ['task' => (int)$task['id']]))) ?>">
-                                                    <?= (int)$task['comment_count'] ?> comments
+                                                    <?= (int)$task['comment_count'] ?> <?= t('comments') ?>
                                                 </a>
                                             </span>
 
@@ -689,21 +692,21 @@ foreach ($tasks as $task) {
                                         <td>
                                             <span class="team-name"><?= h($task['team_name']) ?></span>
                                             <span class="task-subline">
-                                                <?= h($task['project_name'] ?: 'No project') ?>
+                                                <?= h($task['project_name'] ?: t('no_project')) ?>
                                             </span>
                                         </td>
 
-                                        <td><?= h($task['assignee_name'] ?: 'Unassigned') ?></td>
+                                        <td><?= h($task['assignee_name'] ?: t('unassigned')) ?></td>
 
                                         <td>
                                             <span class="priority priority-<?= h($task['priority']) ?>">
-                                                <?= ucfirst(h($task['priority'])) ?>
+                                                <?= h(t($task['priority'])) ?>
                                             </span>
                                         </td>
 
                                         <td class="<?= !empty($task['due_date']) && $task['due_date'] < date('Y-m-d') && $task['status'] !== 'done' ? 'overdue' : '' ?>">
                                             <?= $task['due_date']
-                                                ? h(date('M j, Y', strtotime($task['due_date'])))
+                                                ? h(date($dateFormat, strtotime($task['due_date'])))
                                                 : '—'
                                             ?>
                                         </td>
@@ -717,12 +720,12 @@ foreach ($tasks as $task) {
                                                 <select
                                                     name="status"
                                                     class="status-select status-<?= h($task['status']) ?>"
-                                                    aria-label="Change status"
+                                                    aria-label="<?= h(t('change_status')) ?>"
                                                     data-auto-submit
                                                 >
-                                                    <option value="todo" <?= $task['status'] === 'todo' ? 'selected' : '' ?>>To do</option>
-                                                    <option value="in_progress" <?= $task['status'] === 'in_progress' ? 'selected' : '' ?>>In progress</option>
-                                                    <option value="done" <?= $task['status'] === 'done' ? 'selected' : '' ?>>Done</option>
+                                                    <option value="todo" <?= $task['status'] === 'todo' ? 'selected' : '' ?>><?= t('todo') ?></option>
+                                                    <option value="in_progress" <?= $task['status'] === 'in_progress' ? 'selected' : '' ?>><?= t('in_progress') ?></option>
+                                                    <option value="done" <?= $task['status'] === 'done' ? 'selected' : '' ?>><?= t('done') ?></option>
                                                 </select>
                                             </form>
                                         </td>
@@ -731,7 +734,7 @@ foreach ($tasks as $task) {
                                             <a
                                                 class="more-link"
                                                 href="tasks.php?<?= h(http_build_query(array_merge($_GET, ['task' => (int)$task['id']]))) ?>"
-                                                aria-label="Open task"
+                                                aria-label="<?= h(t('open_task')) ?>"
                                             >
                                                 •••
                                             </a>
@@ -757,14 +760,14 @@ foreach ($tasks as $task) {
 
         <section class="modal" role="dialog" aria-modal="true" aria-labelledby="task-modal-title">
 
-            <button class="modal-close" type="button" data-close-task aria-label="Close">×</button>
+            <button class="modal-close" type="button" data-close-task aria-label="<?= h(t('close')) ?>">×</button>
 
-            <span class="eyebrow">TASK DETAILS</span>
-            <h2 id="task-modal-title">Create a task</h2>
+            <span class="eyebrow"><?= t('task_details') ?></span>
+            <h2 id="task-modal-title"><?= t('create_a_task') ?></h2>
 
             <?php if (!$teams): ?>
 
-                <p class="muted">You need to belong to a team before creating a task.</p>
+                <p class="muted"><?= t('need_team_to_create_task') ?></p>
 
             <?php else: ?>
 
@@ -774,30 +777,30 @@ foreach ($tasks as $task) {
                     <input type="hidden" name="action" value="save_task">
 
                     <label>
-                        Task name
+                        <?= t('task_name') ?>
                         <input
                             name="title"
                             maxlength="190"
                             required
-                            placeholder="e.g. Prepare project presentation"
+                            placeholder="<?= h(t('task_title_placeholder')) ?>"
                         >
                     </label>
 
                     <label>
-                        Description
+                        <?= t('description') ?>
                         <textarea
                             name="description"
                             rows="3"
-                            placeholder="Add a few details…"
+                            placeholder="<?= h(t('task_description_placeholder')) ?>"
                         ></textarea>
                     </label>
 
                     <div class="form-grid">
 
                         <label>
-                            Team
+                            <?= t('team') ?>
                             <select name="team_id" required data-team-select>
-                                <option value="">Choose team</option>
+                                <option value=""><?= t('choose_team') ?></option>
 
                                 <?php foreach ($teams as $team): ?>
                                     <option value="<?= (int)$team['id'] ?>">
@@ -808,27 +811,27 @@ foreach ($tasks as $task) {
                         </label>
 
                         <label>
-                            Project
+                            <?= t('project') ?>
                             <select name="project_id" data-project-select>
-                                <option value="0">No project</option>
+                                <option value="0"><?= t('no_project') ?></option>
                             </select>
                         </label>
 
                         <label>
-                            Assignee
+                            <?= t('assignee') ?>
                             <select name="assigned_to" data-assignee-select>
-                                <option value="0">Unassigned</option>
+                                <option value="0"><?= t('unassigned') ?></option>
                             </select>
                         </label>
 
                      <label class="task-date-label">
-                        Due date
+                        <?= t('due_date') ?>
                         <div class="date-picker task-date-picker">
                             <input type="hidden" name="due_date" id="taskDueDate">
 
                             <button type="button" class="date-picker-button" id="taskDateButton">
-                                <span id="taskSelectedDate">Select date</span>
-                                <span class="date-picker-icon"><img src="buttons/calendar.png" alt="Calendar"></span>
+                                <span id="taskSelectedDate"><?= t('select_date') ?></span>
+                                <span class="date-picker-icon"><img src="buttons/calendar.png" alt="<?= h(t('calendar')) ?>"></span>
                             </button>
 
                             <div class="date-picker-popup" id="taskDatePopup">
@@ -839,47 +842,47 @@ foreach ($tasks as $task) {
                                 </div>
 
                                 <div class="date-picker-weekdays">
-                                    <span>Mon</span>
-                                    <span>Tue</span>
-                                    <span>Wed</span>
-                                    <span>Thu</span>
-                                    <span>Fri</span>
-                                    <span>Sat</span>
-                                    <span>Sun</span>
+                                    <span><?= t('mon') ?></span>
+                                    <span><?= t('tue') ?></span>
+                                    <span><?= t('wed') ?></span>
+                                    <span><?= t('thu') ?></span>
+                                    <span><?= t('fri') ?></span>
+                                    <span><?= t('sat') ?></span>
+                                    <span><?= t('sun') ?></span>
                                 </div>
 
                                 <div class="date-picker-days" id="taskDateDays"></div>
 
                                 <div class="date-picker-footer">
-                                    <button type="button" id="taskClearDate">Clear</button>
-                                    <button type="button" id="taskTodayDate">Today</button>
+                                    <button type="button" id="taskClearDate"><?= t('clear') ?></button>
+                                    <button type="button" id="taskTodayDate"><?= t('today') ?></button>
                                 </div>
                             </div>
                         </div>
                     </label>
 
                         <label>
-                            Priority
+                            <?= t('priority') ?>
                             <select name="priority">
-                                <option value="low">Low</option>
-                                <option value="medium" selected>Medium</option>
-                                <option value="high">High</option>
+                                <option value="low"><?= t('low') ?></option>
+                                <option value="medium" selected><?= t('medium') ?></option>
+                                <option value="high"><?= t('high') ?></option>
                             </select>
                         </label>
 
                         <label>
-                            Status
+                            <?= t('status') ?>
                             <select name="status">
-                                <option value="todo">To do</option>
-                                <option value="in_progress">In progress</option>
-                                <option value="done">Done</option>
+                                <option value="todo"><?= t('todo') ?></option>
+                                <option value="in_progress"><?= t('in_progress') ?></option>
+                                <option value="done"><?= t('done') ?></option>
                             </select>
                         </label>
 
                     </div>
 
                     <button class="btn btn-primary btn-full" type="submit">
-                        Create task
+                        <?= t('create_task') ?>
                     </button>
 
                 </form>
@@ -896,7 +899,7 @@ foreach ($tasks as $task) {
 
             <section class="modal detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title">
 
-                <a class="modal-close modal-close-link" href="tasks.php" aria-label="Close">×</a>
+                <a class="modal-close modal-close-link" href="tasks.php" aria-label="<?= h(t('close')) ?>">×</a>
 
                 <span class="eyebrow">
                     <?= h($selectedTask['team_name']) ?>
@@ -906,30 +909,30 @@ foreach ($tasks as $task) {
                 <h2 id="detail-title"><?= h($selectedTask['title']) ?></h2>
 
                 <p class="detail-description">
-                    <?= nl2br(h($selectedTask['description'] ?: 'No description provided.')) ?>
+                    <?= nl2br(h($selectedTask['description'] ?: t('no_description_provided'))) ?>
                 </p>
 
                 <div class="detail-meta">
 
                     <span class="priority priority-<?= h($selectedTask['priority']) ?>">
-                        <?= ucfirst(h($selectedTask['priority'])) ?> priority
+                        <?= h(t($selectedTask['priority'])) ?> <?= t('priority_suffix') ?>
                     </span>
 
                     <span class="status-label">
-                        <?= h(str_replace('_', ' ', ucfirst($selectedTask['status']))) ?>
+                        <?= h(t($selectedTask['status'])) ?>
                     </span>
 
                     <span>
-                        Due:
+                        <?= t('due') ?>
                         <?= $selectedTask['due_date']
-                            ? h(date('M j, Y', strtotime($selectedTask['due_date'])))
-                            : 'No date'
+                            ? h(date($dateFormat, strtotime($selectedTask['due_date'])))
+                            : t('no_date')
                         ?>
                     </span>
 
                     <span>
-                        Assigned to:
-                        <?= h($selectedTask['assignee_name'] ?: 'Nobody') ?>
+                        <?= t('assigned_to') ?>
+                        <?= h($selectedTask['assignee_name'] ?: t('nobody')) ?>
                     </span>
 
                 </div>
@@ -937,12 +940,12 @@ foreach ($tasks as $task) {
                 <div class="comments-section">
 
                     <h3>
-                        Discussion
+                        <?= t('discussion') ?>
                         <span><?= count($comments) ?></span>
                     </h3>
 
                     <?php if (!$comments): ?>
-                        <p class="muted">No comments yet. Start the conversation.</p>
+                        <p class="muted"><?= t('no_comments_yet') ?></p>
                     <?php endif; ?>
 
                     <div class="comment-list">
@@ -961,7 +964,7 @@ foreach ($tasks as $task) {
                                         <strong><?= h($comment['author_name']) ?></strong>
 
                                         <time>
-                                            <?= h(date('M j · H:i', strtotime($comment['created_at']))) ?>
+                                            <?= h(date($commentFormat, strtotime($comment['created_at']))) ?>
                                         </time>
                                     </div>
 
@@ -986,11 +989,11 @@ foreach ($tasks as $task) {
                             rows="3"
                             maxlength="5000"
                             required
-                            placeholder="Write a comment…"
+                            placeholder="<?= h(t('write_comment_placeholder')) ?>"
                         ></textarea>
 
                         <button class="btn btn-primary" type="submit">
-                            Send comment
+                            <?= t('send_comment') ?>
                         </button>
 
                     </form>
@@ -1006,7 +1009,7 @@ foreach ($tasks as $task) {
                         <input type="hidden" name="task_id" value="<?= (int)$selectedTask['id'] ?>">
 
                         <button class="delete-link" type="submit">
-                            Delete task
+                            <?= t('delete_task') ?>
                         </button>
 
                     </form>
@@ -1023,7 +1026,14 @@ foreach ($tasks as $task) {
         window.HEXABEE_TASK_DATA = <?= json_encode(
             [
                 'members' => $membersByTeam,
-                'projects' => $projectsByTeam
+                'projects' => $projectsByTeam,
+                'i18n' => [
+                    'no_project'     => t('no_project'),
+                    'unassigned'     => t('unassigned'),
+                    'select_date'    => t('select_date'),
+                    'delete_confirm' => t('task_delete_confirm'),
+                    'months'         => explode(',', t('month_names')),
+                ],
             ],
             JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT
         ) ?>;

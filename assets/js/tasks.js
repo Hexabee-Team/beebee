@@ -1,4 +1,5 @@
 (() => {
+    const i18n = (window.HEXABEE_TASK_DATA && window.HEXABEE_TASK_DATA.i18n) || {};
     const modal = document.querySelector('[data-task-modal]');
     const openButtons = document.querySelectorAll('[data-open-task]');
     const closeButtons = document.querySelectorAll('[data-close-task]');
@@ -59,7 +60,7 @@
     document.querySelectorAll('[data-confirm-delete]').forEach(form => {
         form.addEventListener('submit', event => {
             const confirmed = window.confirm(
-                'Delete this task? This action cannot be undone.'
+                i18n.delete_confirm || 'Delete this task? This action cannot be undone.'
             );
             if (!confirmed) {
                 event.preventDefault();
@@ -106,13 +107,13 @@
         fillSelect(
             projectSelect,
             data.projects?.[id] || [],
-            'No project'
+            i18n.no_project || 'No project'
         );
 
         fillSelect(
             assigneeSelect,
             data.members?.[id] || [],
-            'Unassigned'
+            i18n.unassigned || 'Unassigned'
         );
 
     }
@@ -146,7 +147,7 @@ if (taskDateButton && taskDatePopup) {
         1
     );
 
-    const monthNames = [
+    const monthNames = i18n.months || [
         'January', 'February', 'March', 'April',
         'May', 'June', 'July', 'August',
         'September', 'October', 'November', 'December'
@@ -279,7 +280,7 @@ if (taskDateButton && taskDatePopup) {
     document.getElementById('taskClearDate').addEventListener('click', () => {
         selectedDate = null;
         taskDateInput.value = '';
-        taskSelectedDate.textContent = 'Select date';
+        taskSelectedDate.textContent = i18n.select_date || 'Select date';
 
         renderTaskCalendar();
         closeTaskCalendar();

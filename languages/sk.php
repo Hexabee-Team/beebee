@@ -198,7 +198,6 @@ return [
     "todo" => "Na spracovanie",
     "task_delete_confirm" => "Odstrániť túto úlohu? Táto akcia sa nedá vrátiť.",
     "month_names" => "Január,Február,Marec,Apríl,Máj,Jún,Júl,August,September,Október,November,December",
-
     "auth_sign_in" => "Prihlásiť sa",
     "auth_sign_up" => "Registrácia",
     "auth_tagline_1" => "Tvoríme spoločne.",
@@ -221,4 +220,13 @@ return [
     "auth_error_password_length" => "Heslo musí obsahovať aspoň 8 znakov.",
     "auth_error_password_match" => "Heslá sa nezhodujú.",
     "auth_error_email_exists" => "Tento e-mail je už zaregistrovaný.",
+    "delete_project" => "Odstrániť projekt",
+    "project_delete_confirm" => "Naozaj chceš odstrániť tento projekt? Túto akciu nie je možné vrátiť späť.",
+    "project_deleted" => "Projekt bol úspešne odstránený.",
+    "my_profile" => "Môj profil",
+    "account_settings" => "Nastavenia účtu",
+    "privacy_security" => "Súkromie a bezpečnosť",
+    "help_support" => "Pomoc a podpora",
+    "logout" => "Odhlásiť sa",
+    "search_teams_projects_tasks" => "Hľadať tímy, projekty alebo úlohy...",
 ];

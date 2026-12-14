@@ -220,4 +220,13 @@ return [
     "auth_error_password_length" => "Password must contain at least 8 characters.",
     "auth_error_password_match" => "Passwords do not match.",
     "auth_error_email_exists" => "This email is already registered.",
+    "delete_project" => "Delete project",
+    "project_delete_confirm" => "Are you sure you want to delete this project? This action cannot be undone.",
+    "project_deleted" => "Project deleted successfully.",
+    "my_profile" => "My profile",
+    "account_settings" => "Account settings",
+    "privacy_security" => "Privacy & security",
+    "help_support" => "Help & support",
+    "logout" => "Log out",
+    "search_teams_projects_tasks" => "Search teams, projects or tasks...",
 ];

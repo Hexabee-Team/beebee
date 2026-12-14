@@ -166,23 +166,34 @@ $topbarClass = $topbarClass ?? "projects-topbar";?>
         <small><?= htmlspecialchars((string) ($_SESSION["user_email"] ?? ""), ENT_QUOTES, 'UTF-8') ?></small>
     </header>
 
-    <nav class="profilemenu-links">
-        <a href="profile.php" role="menuitem" class="profilemenu-item">My profile</a>
-        <a href="account_settings.php" role="menuitem" class="profilemenu-item">Account settings</a>
-        <a href="privacy_security.php" role="menuitem" class="profilemenu-item">Privacy & security</a>
-        <a href="help.php" role="menuitem" class="profilemenu-item">Help & support</a>
+   <nav class="profilemenu-links">
+    <a href="profile.php" role="menuitem" class="profilemenu-item">
+        <?= t("my_profile") ?>
+    </a>
 
-    </nav>
+    <a href="account_settings.php" role="menuitem" class="profilemenu-item">
+        <?= t("account_settings") ?>
+    </a>
 
-    <form method="POST" action="logout.php" class="logout-form">
-        <input
-            type="hidden"
-            name="csrf_token"
-            value="<?= htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, "UTF-8") ?>">
-        <button type="submit" role="menuitem" class="profilemenu-item profilemenu-logout">
-            Log out
-        </button>
-    </form>
+    <a href="privacy_security.php" role="menuitem" class="profilemenu-item">
+        <?= t("privacy_security") ?>
+    </a>
+
+    <a href="help.php" role="menuitem" class="profilemenu-item">
+        <?= t("help_support") ?>
+    </a>
+</nav>
+
+<form method="POST" action="logout.php" class="logout-form">
+    <input
+        type="hidden"
+        name="csrf_token"
+        value="<?= htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, "UTF-8") ?>">
+
+    <button type="submit" role="menuitem" class="profilemenu-item profilemenu-logout">
+        <?= t("logout") ?>
+    </button>
+</form>
 
 </section>
 </header>

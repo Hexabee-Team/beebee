@@ -42,7 +42,7 @@ if (!isset($_SESSION["calendar_events"])) {
 }
 
 /* topbar */
-$topbarSearchPlaceholder = "Search teams, projects or tasks...";
+$topbarSearchPlaceholder = t("search_teams_projects_tasks");
 $topbarClass = "dashboard-topbar";
 
 /* greeting based on current time */
@@ -235,6 +235,7 @@ $upcomingEvents = array_slice($upcomingEvents, 0, 4);
     <title>Dashboard | HEXABEE</title>
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/topbar.css">
+    <link rel="stylesheet" href="assets/css/copyright.css">
     <script src="assets/js/script.js" defer></script>
 </head>
 <body>
@@ -389,7 +390,7 @@ $upcomingEvents = array_slice($upcomingEvents, 0, 4);
         <section class="rightPanelCard">
             <header class="dashboard-section-heading">
                 <h2><?= htmlspecialchars($monthName, ENT_QUOTES, "UTF-8") ?></h2>
-                <a href="calendar.php" aria-label="Open calendar">↗</a>
+                <a href="calendar.php" aria-label="Open calendar"></a>
             </header>
             <table class="mini-calendar">
                 <thead>
@@ -496,6 +497,7 @@ $upcomingEvents = array_slice($upcomingEvents, 0, 4);
             <?php endforeach; ?>
         </section>
     </aside>
-<?php include __DIR__ . "/includes/cookie_banner.php"; ?>
+<?php include __DIR__ . "/includes/cookie_banner.php"; 
+include __DIR__ . "/copyright.php"; ?>
 </body>
 </html>

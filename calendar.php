@@ -2,6 +2,7 @@
 require_once __DIR__ . "/includes/auth.php";
 require_once __DIR__ . "/includes/languages.php";
 require_once __DIR__ . "/includes/database.php";
+
 /* calendar events */
 
 if (!isset($_SESSION["calendar_events"])) {
@@ -163,6 +164,7 @@ $topbarSearchPlaceholder = t("search_calendar");
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/calendar.css">
     <link rel="stylesheet" href="assets/css/topbar.css">
+    <link rel="stylesheet" href="assets/css/copyright.css">
 
     <script src="assets/js/script.js" defer></script>
     <script src="assets/js/calendar.js" defer></script>
@@ -360,9 +362,7 @@ $topbarSearchPlaceholder = t("search_calendar");
             <?php endif; ?>
 
             <small>
-                <?= $item["event_type"] === "deadline"
-                    ? "Project deadline"
-                    : "Task due date" ?>
+                <?= $item["event_type"] === "deadline" ? "Project deadline": "" ?>
             </small>
 
         </article>
@@ -494,6 +494,7 @@ $topbarSearchPlaceholder = t("search_calendar");
         </section>
 
     </main>
-<?php include __DIR__ . "/includes/cookie_banner.php"; ?>
+<?php include __DIR__ . "/includes/cookie_banner.php"; 
+include __DIR__ . "/copyright.php"; ?>
 </body>
 </html>

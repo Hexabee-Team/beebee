@@ -191,6 +191,7 @@ $files = $filesStmt->fetchAll(PDO::FETCH_ASSOC);
     <link rel="stylesheet" href="assets/css/projects.css">
     <link rel="stylesheet" href="assets/css/topbar.css">
     <link rel="stylesheet" href="assets/css/members_files.css">
+     <link rel="stylesheet" href="assets/css/copyright.css">
 
     <script src="assets/js/script.js" defer></script>
 </head>
@@ -354,6 +355,7 @@ $files = $filesStmt->fetchAll(PDO::FETCH_ASSOC);
         </section>
 
     </main>
-<?php include __DIR__ . "/includes/cookie_banner.php"; ?>
+<?php include __DIR__ . "/includes/cookie_banner.php"; 
+include __DIR__ . "/copyright.php"; ?>
 </body>
 </html>

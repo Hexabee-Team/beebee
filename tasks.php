@@ -479,7 +479,7 @@ foreach ($tasks as $task) {
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/topbar.css">
     <link rel="stylesheet" href="assets/css/tasks.css">
-
+ <link rel="stylesheet" href="assets/css/copyright.css">
     <script src="assets/js/script.js" defer></script>
     <script src="assets/js/tasks.js" defer></script>
 </head>
@@ -1038,6 +1038,7 @@ foreach ($tasks as $task) {
             JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT
         ) ?>;
     </script>
-<?php include __DIR__ . "/includes/cookie_banner.php"; ?>
+<?php include __DIR__ . "/includes/cookie_banner.php"; 
+include __DIR__ . "/copyright.php"; ?>
 </body>
 </html>

@@ -85,6 +85,7 @@ $teams = $stmt->fetchAll();
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/topbar.css">
     <link rel="stylesheet" href="assets/css/teams.css">
+     <link rel="stylesheet" href="assets/css/copyright.css">
     <script src="assets/js/script.js" defer></script>
     <script src="assets/js/teams.js" defer></script>
 </head>
@@ -168,6 +169,7 @@ $teams = $stmt->fetchAll();
             </form>
         </div>
     </section>
-<?php include __DIR__ . "/includes/cookie_banner.php"; ?>
+<?php include __DIR__ . "/includes/cookie_banner.php"; 
+include __DIR__ . "/copyright.php"; ?>
 </body>
 </html>

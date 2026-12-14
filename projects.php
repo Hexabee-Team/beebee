@@ -269,8 +269,10 @@ unset($project);
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/projects.css">
     <link rel="stylesheet" href="assets/css/topbar.css">
+     <link rel="stylesheet" href="assets/css/copyright.css">
     <script src="assets/js/script.js" defer></script>
     <script src="assets/js/projects.js" defer></script>
+    
 
 </head>
 
@@ -445,8 +447,8 @@ unset($project);
                                         <input type="hidden" name="project_id"
                                             value="<?= (int) $project["id"] ?>">
 
-                                        <button type="submit" class="project-delete-button">
-                                            Delete project
+                                       <button type="submit" class="project-delete-button">
+                                        <?= t("delete_project") ?>
                                         </button>
 
                                     </form>
@@ -566,6 +568,7 @@ unset($project);
         </section>
 
     </section>
-<?php include __DIR__ . "/includes/cookie_banner.php"; ?>
+<?php include __DIR__ . "/includes/cookie_banner.php"; 
+include __DIR__ . "/copyright.php"; ?>
 </body>
 </html>
